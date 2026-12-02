@@ -203,7 +203,7 @@ function renderA(){
     s+=`<rect x="330" y="560" width="460" height="262" fill="${col}" fill-opacity=".5"/>`;
     s+=`<path d="M326 490 L326 826 L794 826 L794 490" fill="none" stroke="#475569" stroke-width="5"/>`;
     s+=`<line x1="330" y1="560" x2="790" y2="560" stroke="${isU?'#64748b':col}" stroke-width="4"/>`;
-    s+=tx(770,806,isU?(A.revealed?UNK[A.unk]+'℃':'？℃'):BATH[A.bath].T+'℃',{s:44,w:700,a:'end',c:'#334155'});
+    s+=tx(770,806,isU?(A.revealed&&!A.run?UNK[A.unk]+'℃':'？℃'):BATH[A.bath].T+'℃',{s:44,w:700,a:'end',c:'#334155'});
     s+=tx(345,525,nm,{s:30,w:700,c:"#334155"});
   }
   // 記號
@@ -211,7 +211,7 @@ function renderA(){
   s+=mk(Y0,'原來液面（室溫）','#475569');
   if(mh)s+=mk(yOf(60),'高記號','#ea580c');
   if(mc)s+=mk(yOf(10),'低記號','#0284c7');
-  if(n===4){
+  if(n===4&&!A.run){
     const yh=yOf(60),yc=yOf(10);
     s+=`<rect x="496" y="100" width="10" height="${yh-100}" fill="#ea580c" opacity=".6"/><rect x="496" y="${yh}" width="10" height="${yc-yh}" fill="#16a34a" opacity=".6"/><rect x="496" y="${yc}" width="10" height="${445-yc}" fill="#0284c7" opacity=".6"/>`;
   }
@@ -241,13 +241,15 @@ function renderA(){
     const zone=L>60?'高記號的上方':L<10?'低記號的下方':'高、低兩記號之間';
     s+=tx(X+40,160,'想一想 1',{s:34,w:700,c:'#1c6fb8'});
     s+=tx(X+40,215,'水面升降到哪個區域？',{s:34});
-    s+=tx(X+40,285,'→ '+zone,{s:42,w:700,c:L>60?'#ea580c':L<10?'#0284c7':'#16a34a'});
+    if(!A.run)s+=tx(X+40,285,'→ '+zone,{s:42,w:700,c:L>60?'#ea580c':L<10?'#0284c7':'#16a34a'});
     s+=tx(X+40,430,'想一想 2',{s:34,w:700,c:'#1c6fb8'});
     s+=tx(X+40,485,'只看水面位置，能推斷溫度範圍嗎？',{s:32});
+    if(!A.run){
     s+=tx(X+40,545,'高於高記號 → 高於 60℃',{s:34,c:'#ea580c',w:700,op:L>60?1:.5});
     s+=tx(X+40,600,'低於低記號 → 低於 10℃',{s:34,c:'#0284c7',w:700,op:L<10?1:.5});
     s+=tx(X+40,655,'在兩記號之間 → 介於 10～60℃',{s:34,c:'#16a34a',w:700,op:(L>=10&&L<=60)?1:.5});
     s+=tx(X+40,745,A.revealed?('實際溫度：'+UNK[A.unk]+'℃（示範設定）'):'按「揭曉實際溫度」核對',{s:30,c:'#475569'});
+    }
   }
   $('#svg').innerHTML=s;
 }

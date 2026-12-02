@@ -341,7 +341,7 @@ function enterC(n){
    `<b>想一想</b>：50 g 與 100 g 的水，如果要升到<b>同樣的溫度</b>，所需的加熱時間有什麼關係？`,
    `<b>結論</b>：加熱愈久，水溫升得愈多（正比）；升到同樣溫度時，水量愈多、所需時間愈長（正比）。熱源穩定時，流入的熱量隨加熱時間增加，所以 <b>H ∝ m × ΔT</b>。`][n]);
   renderC();
-  if(n>=3)tick('c1'); if(n>=4)tick('c2'); if(n>=5)tick('c3');
+  if(n>=3)tick('c1'); if(n>=5){tick('c2');tick('c3');}
 }
 function heatC(all){
   const k=idxC(),arr=k?T100:T50;
@@ -376,10 +376,7 @@ function renderC(){
     s+=tx(245,130,n===0?'初溫 T₀':'加熱時間 '+(0.5*row)+' 分鐘',{s:36,a:'middle',c:'#475569',w:700});
     s+=tx(245,210,'T = '+(n===0?'25.0':C.cur.toFixed(1))+' ℃',{s:50,a:'middle',w:700,c:col,id:'cT'});
   } else if(n<=4){
-    s+=`<rect x="40" y="110" width="480" height="300" rx="16" fill="#fff" stroke="#d8dee8" stroke-width="3"/>`;
-    s+=tx(70,170,'每分鐘約上升（由表中數據算出）',{s:26,c:'#6b7280'});
-    s+=tx(70,250,'50 公克：約 7.2 ℃',{s:40,w:700,c:'#16a34a'});
-    s+=tx(70,330,'100 公克：約 3.6 ℃',{s:40,w:700,c:'#dc2626'});
+    // 想一想前不放任何提示
   } else {
     s+=`<rect x="40" y="110" width="480" height="470" rx="16" fill="#fff" stroke="#16a34a" stroke-width="4"/>`;
     s+=tx(70,180,'熱源穩定時：',{s:32,c:'#475569'});
@@ -415,7 +412,7 @@ function renderC(){
     s+=tx(gx(3)-6,gy(21.6)-14,'50 g 水',{s:26,a:'end',c:'#16a34a',w:700})+tx(gx(3)-6,gy(10.8)-14,'100 g 水',{s:26,a:'end',c:'#dc2626',w:700});
   }
   [[0,T50,'#16a34a'],[1,T100,'#dc2626']].forEach(([kk,arr,c])=>{for(let i=0;i<C.n[kk];i++)s+=`<circle cx="${gx(.5*i)}" cy="${gy(arr[i]-25)}" r="9" fill="${c}" stroke="#fff" stroke-width="2.5"/>`;});
-  if(n>=4){
+  if(n>=5){
     const yy=gy(9);
     s+=`<line x1="${gx(0)}" y1="${yy}" x2="${gx(3)}" y2="${yy}" stroke="#7c3aed" stroke-width="3.5" stroke-dasharray="12 8"/>`;
     s+=`<line x1="${gx(1.25)}" y1="${yy}" x2="${gx(1.25)}" y2="${gy(0)}" stroke="#16a34a" stroke-width="4" stroke-dasharray="8 6"/><line x1="${gx(2.5)}" y1="${yy}" x2="${gx(2.5)}" y2="${gy(0)}" stroke="#dc2626" stroke-width="4" stroke-dasharray="8 6"/>`;

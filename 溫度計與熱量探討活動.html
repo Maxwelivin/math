@@ -4,63 +4,67 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>理化 5-1 溫度計・5-2 熱量 探討活動</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap">
 <style>
-:root{--bg:#f6f8fb;--ink:#1f2937;--muted:#6b7280;--line:#d8dee8;--accent:#2563eb;--good:#2b8a3e;--bad:#c92a2a;--stage:#fbfcfe}
+:root{--bg:#f6f2ee;--surface:#fff;--fg:#2a1d17;--muted:#6d5d55;--line:#e4d9d1;--accent:#c2410c;--accent-soft:#fdebdf;--cool:#1c6fb8;--good:#15803d;--bad:#c92a2a;
+  --display:"Noto Serif TC","Songti TC",serif;--body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
 *{box-sizing:border-box}
-html{font-size:clamp(15px,1.02vw,22px)}
-body{margin:0;height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);
-  font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",system-ui,sans-serif;line-height:1.5;overflow:hidden}
-.top{background:#fff;border-bottom:1px solid var(--line);padding:.35rem .9rem;display:flex;align-items:center;gap:1rem;flex:none}
-.top h1{margin:0;font-size:1.3rem;white-space:nowrap}
-.top .sp{flex:1}
-.tabs{display:flex;gap:.3rem}
-.tabs button{font:inherit;font-size:1.05rem;padding:.3rem .85rem;border:1.5px solid var(--line);background:#eef2f7;border-radius:.5rem;cursor:pointer;color:var(--muted);white-space:nowrap}
-.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:700}
-.ckbtn{font:inherit;font-size:1.05rem;padding:.3rem .9rem;border:2px solid var(--good);background:#fff;color:var(--good);border-radius:.5rem;cursor:pointer;white-space:nowrap;font-weight:700}
+[hidden]{display:none!important}
+html{font-size:clamp(15px,1.02vw,21px)}
+body{margin:0;height:100vh;background:var(--bg);color:var(--fg);font-family:var(--body);line-height:1.6;overflow:hidden}
+.wrap{height:100%;max-width:1700px;margin:0 auto;padding:.55rem 1rem .7rem;display:flex;flex-direction:column;gap:.5rem}
+header{flex:none;display:flex;align-items:baseline;gap:.8rem}
+.unit{font-family:var(--display);font-weight:900;font-size:1.9rem;color:var(--accent);line-height:1}
+h1{font-family:var(--display);font-weight:900;font-size:1.7rem;margin:0;line-height:1.2}
+.sub{color:var(--muted);font-size:1.05rem}
+header .sp{flex:1}
+.home{color:var(--accent);font-weight:700;text-decoration:none;white-space:nowrap}
+.ckbtn{font:inherit;font-size:1rem;font-weight:700;padding:.3rem .9rem;border:2px solid var(--good);background:var(--surface);color:var(--good);border-radius:10px;cursor:pointer;white-space:nowrap}
 .ckbtn.on{background:var(--good);color:#fff}
 .ckbtn.pulse{animation:pulse .7s}
-@keyframes pulse{50%{transform:scale(1.12);box-shadow:0 0 0 .5rem rgba(43,138,62,.25)}}
-.stepbar{flex:none;display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;padding:.4rem .9rem;border-bottom:1px solid var(--line);background:#fafcff}
-.stepbar .chip{font:inherit;font-size:1rem;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:.2rem .75rem;cursor:pointer;color:var(--muted);white-space:nowrap}
+@keyframes pulse{50%{transform:scale(1.12);box-shadow:0 0 0 .5rem rgba(21,128,61,.25)}}
+nav.tabs{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+nav.tabs button{font:inherit;font-size:1.1rem;font-weight:700;padding:.35rem .5rem;border-radius:10px;border:2px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;line-height:1.3}
+nav.tabs button small{display:block;font-weight:400;font-size:.8rem;color:var(--muted)}
+nav.tabs button[aria-selected="true"]{border-color:var(--accent);background:var(--accent);color:#fff}
+nav.tabs button[aria-selected="true"] small{color:#ffe9dc}
+.stepbar{flex:none;display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
+.stepbar .chip{font:inherit;font-size:1rem;border:2px solid var(--line);background:var(--surface);border-radius:999px;padding:.15rem .8rem;cursor:pointer;color:var(--muted);white-space:nowrap}
 .stepbar .chip b{margin-right:.3rem}
 .stepbar .chip.past{border-color:var(--good);color:var(--good)}
-.stepbar .chip.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.stepbar .chip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:700}
 .stepbar .sp{flex:1}
-.stepbar .hint{font-size:.85rem;color:var(--muted);white-space:nowrap}
-.btn{font:inherit;font-size:1.02rem;border:1.5px solid var(--accent);background:#fff;color:var(--accent);border-radius:.5rem;padding:.3rem .8rem;cursor:pointer;white-space:nowrap}
-.btn:hover{background:#eef4ff}
-.btn.primary{background:var(--accent);color:#fff}
-.btn.primary:hover{background:#1d4ed8}
+.btn{font:inherit;font-size:1.05rem;border:2px solid var(--line);background:var(--surface);color:var(--fg);border-radius:10px;padding:.3rem .9rem;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
 .btn:disabled{opacity:.4;cursor:default}
-.main{flex:1;min-height:0;display:flex;flex-direction:column;gap:.45rem;padding:.5rem .8rem .6rem}
-.stagebox{flex:1;min-height:0;position:relative;background:var(--stage);border:2px solid var(--line);border-radius:.75rem;overflow:hidden}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.stagebox{flex:1;min-height:0;position:relative;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 svg.stage{width:100%;height:100%;display:block;user-select:none}
-.ctrl{flex:none;display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;min-height:2.5rem;font-size:1.05rem}
+.ctrl{flex:none;display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;font-size:1.05rem}
+.ctrl:empty{display:none}
 .ctrl .lbl{color:var(--muted)}
-.cap{flex:none;background:#fff;border:2px solid var(--accent);border-radius:.6rem;padding:.4rem .9rem;font-size:1.22rem;min-height:3.7rem;display:flex;align-items:center}
+.cap{flex:none;background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:12px;padding:.4rem .9rem;font-size:1.2rem;min-height:3.4rem;display:flex;align-items:center}
 .cap b{color:var(--accent)}
-/* 檢核表（點擊才出現） */
-.drawer{position:fixed;top:3.4rem;right:.8rem;width:min(27rem,92vw);max-height:calc(100vh - 4.4rem);overflow:auto;background:#fff;border:2.5px solid var(--good);border-radius:.8rem;box-shadow:0 .6rem 2rem rgba(0,0,0,.22);padding:.8rem 1rem;z-index:20;display:none}
+.drawer{position:fixed;top:3.2rem;right:1rem;width:min(27rem,92vw);max-height:calc(100vh - 4rem);overflow:auto;background:var(--surface);border:2px solid var(--good);border-radius:12px;box-shadow:0 .6rem 2rem rgba(0,0,0,.22);padding:.8rem 1rem;z-index:20;display:none}
 .drawer.on{display:block}
-.drawer h2{margin:0 0 .5rem;font-size:1.25rem;color:var(--good)}
+.drawer h2{margin:0 0 .5rem;font-family:var(--display);font-size:1.3rem;color:var(--good)}
 .drawer label{display:flex;gap:.55rem;align-items:flex-start;padding:.3rem 0;font-size:1.05rem;border-bottom:1px dashed var(--line);cursor:pointer}
 .drawer input{width:1.2rem;height:1.2rem;margin-top:.25rem;accent-color:var(--good);flex:none}
 .drawer .pg{color:var(--muted);font-size:.85rem;white-space:nowrap}
-.drawer .note{margin:.5rem 0 0;font-size:.85rem;color:var(--muted)}
-/* 練習 */
-.quiz{position:absolute;inset:0;display:none;flex-direction:column;padding:1rem 1.6rem;overflow:auto;background:#fff}
+.quiz{position:absolute;inset:0;display:none;flex-direction:column;padding:1rem 1.6rem;overflow:auto;background:var(--surface)}
 .quiz.on{display:flex}
 .qhead{display:flex;align-items:center;gap:.8rem;font-size:1.1rem;color:var(--muted)}
-.qhead .tag{padding:.1rem .6rem;border-radius:999px;background:#eef2f7;font-size:.95rem}
+.qhead .tag{padding:.1rem .6rem;border-radius:999px;background:var(--bg);font-size:.9rem}
 .qhead .tag.book{background:#e6f4ea;color:var(--good)}
 .qdots{display:flex;gap:.3rem;margin-left:auto}
 .qdots i{width:1.15rem;height:1.15rem;border-radius:50%;border:2px solid var(--line);cursor:pointer;display:block}
-.qdots i.cur{border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.25)}
+.qdots i.cur{border-color:var(--accent);box-shadow:0 0 0 3px rgba(194,65,12,.25)}
 .qdots i.ok{background:var(--good);border-color:var(--good)}
 .qdots i.no{background:var(--bad);border-color:var(--bad)}
 .qtext{font-size:1.85rem;font-weight:700;margin:1rem 0;line-height:1.55}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
-.opt{font:inherit;font-size:1.5rem;text-align:left;padding:.7rem 1rem;border:2.5px solid var(--line);border-radius:.7rem;background:#fff;cursor:pointer}
+.opt{font:inherit;font-size:1.5rem;text-align:left;padding:.7rem 1rem;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);cursor:pointer}
 .opt:hover{border-color:var(--accent)}
 .opt b{margin-right:.6rem;color:var(--accent)}
 .opt.right{border-color:var(--good);background:#e6f4ea}
@@ -69,27 +73,28 @@ svg.stage{width:100%;height:100%;display:block;user-select:none}
 .expl.on{display:block}
 .qnav{margin-top:auto;padding-top:.8rem;display:flex;gap:.6rem;align-items:center}
 .qscore{margin-left:auto;font-size:1.2rem;font-weight:700}
-@media (max-width:980px){body{height:auto;overflow:auto}.top{flex-wrap:wrap}.stagebox{height:70vw;min-height:20rem;flex:none}.opts{grid-template-columns:1fr}}
+@media (max-width:980px){body{height:auto;overflow:auto}.wrap{height:auto}nav.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.stagebox{height:70vw;min-height:20rem;flex:none}.opts{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<header class="top">
-  <h1>5-1 溫度計 ・ 5-2 熱量　探討活動</h1>
-  <nav class="tabs" id="tabs"></nav>
+<div class="wrap">
+<header>
+  <span class="unit">第 5 章</span><h1>溫度與熱</h1><span class="sub">5-1・5-2 探討活動</span>
   <span class="sp"></span>
   <button class="ckbtn" id="ckbtn">這節課你要會 0/7</button>
+  <a class="home" href="index.html">← 回首頁</a>
 </header>
+<nav class="tabs" id="tabs" role="tablist"></nav>
 <nav class="stepbar" id="bar"></nav>
-<div class="main">
-  <div class="stagebox">
-    <svg class="stage" id="svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet"></svg>
-    <div class="quiz" id="quiz"></div>
-  </div>
-  <div class="ctrl" id="ctrl"></div>
-  <div class="cap" id="cap"></div>
+<div class="stagebox">
+  <svg class="stage" id="svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet"></svg>
+  <div class="quiz" id="quiz"></div>
+</div>
+<div class="ctrl" id="ctrl"></div>
+<div class="cap" id="cap"></div>
 </div>
 <aside class="drawer" id="drawer"><h2>這節課你要會</h2><div id="cklist"></div>
-<p class="note">演示到對應動作會自動打勾，也可以手動勾選。項目來自課本學習Check、想一想、隨堂筆記、檢核試題。</p></aside>
+</aside>
 
 <script>
 const $=s=>document.querySelector(s);
@@ -115,24 +120,24 @@ $('#ckbtn').onclick=()=>{const d=$('#drawer'); d.classList.toggle('on'); $('#ckb
 
 /* ================= 分頁與步驟 ================= */
 const TABS={
- A:{n:'① 自製溫度計',steps:['裝置','放入 60℃ 熱水','放入 10℃ 冷水','放入未知溫度的水','想一想']},
- B:{n:'② 溫標',steps:['華氏溫標','攝氏溫標','常見溫度對照']},
- C:{n:'③ 水溫上升與水量',steps:['裝置','加熱 50 g 水','加熱 100 g 水','畫出直線','想一想','結論：熱量']},
- D:{n:'④ 課堂練習 10 題'}};
+ A:{n:'5-1 自製溫度計',s:'p.130 探討活動',steps:['裝置','放入 60℃ 熱水','放入 10℃ 冷水','放入未知溫度的水','想一想']},
+ B:{n:'5-1 溫標',s:'p.131',steps:['華氏溫標','攝氏溫標','常見溫度對照']},
+ C:{n:'5-2 水溫上升與水量',s:'p.132 探討活動',steps:['裝置','加熱 50 g 水','加熱 100 g 水','畫出直線','想一想','結論：熱量']},
+ D:{n:'課堂練習',s:'10 題'}};
 let tab='A'; const step={A:0,B:0,C:0};
-$('#tabs').innerHTML=Object.keys(TABS).map(k=>`<button data-t="${k}">${TABS[k].n}</button>`).join('');
+$('#tabs').innerHTML=Object.keys(TABS).map(k=>`<button role="tab" data-t="${k}" aria-selected="false">${TABS[k].n}<small>${TABS[k].s}</small></button>`).join('');
 $('#tabs').onclick=e=>{const t=e.target.dataset.t; if(t)setTab(t);};
 function setTab(t){
-  tab=t; document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  tab=t; document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
   const isD=t==='D'; $('#quiz').classList.toggle('on',isD); $('#svg').style.visibility=isD?'hidden':'visible';
-  $('#bar').style.display=isD?'none':'flex'; $('#ctrl').style.display=isD?'none':'flex'; $('#cap').style.display=isD?'none':'flex';
+  $('#bar').hidden=isD; $('#ctrl').hidden=isD; $('#cap').hidden=isD;
   if(isD){renderQ();return;}
   go(step[t]);
 }
 function renderBar(){
   const S=TABS[tab].steps,n=step[tab];
   $('#bar').innerHTML=S.map((s,i)=>`<button class="chip ${i<n?'past':''} ${i===n?'on':''}" data-i="${i}"><b>${i+1}</b>${s}</button>`).join('')+
-   `<span class="sp"></span><span class="hint">← → 切換步驟</span><button class="btn" id="bPrev" ${n===0?'disabled':''}>上一步</button><button class="btn primary" id="bNext" ${n===S.length-1?'disabled':''}>下一步</button>`;
+   `<span class="sp"></span><button class="btn primary" id="bNext" ${n===S.length-1?'disabled':''}>下一步</button>`;
 }
 $('#bar').onclick=e=>{
   const c=e.target.closest('.chip'); if(c)return go(+c.dataset.i);
@@ -165,10 +170,10 @@ function ctrl4(){return `<button class="btn primary" onclick="A.revealed=true;re
 function enterA(n){
   A.run=false;
   if(n===0){A.bath=null;A.Leq=25;setCtrl('');}
-  if(n===1){runA('hot');setCtrl(`<button class="btn" onclick="runA('hot')">▶ 重新放入熱水</button>`);}
-  if(n===2){runA('cold');setCtrl(`<button class="btn" onclick="runA('cold')">▶ 重新放入冷水</button>`);}
+  if(n===1){runA('hot');setCtrl('');}
+  if(n===2){runA('cold');setCtrl('');}
   if(n===3){A.bath=null;A.Leq=25;A.revealed=false;A.unk=null;A.unkDone=false;
-    setCtrl(`<span class="lbl">選一杯未知溫度的水：</span>`+['A','B','C'].map(k=>`<button class="btn" onclick="pickUnk('${k}')">未知溫度的水 ${k}</button>`).join('')+`<span class="lbl">（A、B、C 的溫度是示範設定）</span>`);}
+    setCtrl(`<span class="lbl">選一杯未知溫度的水：</span>`+['A','B','C'].map(k=>`<button class="btn" onclick="pickUnk('${k}')">未知溫度的水 ${k}</button>`).join(''));}
   if(n===4){ if(!A.unk)pickUnk('B'); else{A.Leq=UNK[A.unk];A.bath='unk';A.run=false;} setCtrl(ctrl4()); if(A.unkDone)tick('a2'); }
   setCap([
    `<b>步驟 1</b>：錐形瓶裝滿染色的水，塞上裝有玻璃管的橡皮塞，水位升進玻璃管後，在液面處畫一個記號（現在是室溫）。`,
@@ -215,12 +220,8 @@ function renderA(){
   s+=`<rect x="${X}" y="90" width="660" height="720" rx="18" fill="#fff" stroke="#d8dee8" stroke-width="3"/>`;
   if(n===0){
     s+=tx(X+40,170,'自製溫度計怎麼做？',{s:40,w:700});
-    s+=tx(X+40,250,'① 錐形瓶裝滿染色的水',{s:34});
-    s+=tx(X+40,310,'② 塞緊裝有玻璃管的橡皮塞',{s:34});
-    s+=tx(X+40,370,'③ 水位升到玻璃管中',{s:34});
-    s+=tx(X+40,430,'④ 液面處畫上記號',{s:34});
-    s+=tx(X+40,540,'原理：利用「熱脹冷縮」',{s:38,w:700,c:'#2563eb'});
-    s+=tx(X+40,600,'溫度改變 → 水的體積改變 → 液面升降',{s:32,c:'#475569'});
+    s+=tx(X+40,270,'原理：利用「熱脹冷縮」',{s:38,w:700,c:'#1c6fb8'});
+    s+=tx(X+40,340,'溫度改變 → 水的體積改變 → 液面升降',{s:32,c:'#475569'});
   } else if(n===1||n===2){
     const hot=n===1, run=A.run;
     s+=tx(X+40,160,'浸入：'+BATH[hot?'hot':'cold'].n,{s:40,w:700,c:hot?'#ea580c':'#0284c7'});
@@ -233,22 +234,18 @@ function renderA(){
     const c1=phase===2?'#9ca3af':'#1f2937', c2=phase===1?'#9ca3af':'#1f2937';
     s+=tx(X+40,340,l1[0],{s:34,c:c1,w:phase===1?700:400})+tx(X+40,385,l1[1],{s:34,c:c1,w:phase===1?700:400});
     s+=tx(X+40,470,l2[0],{s:34,c:c2,w:phase===2?700:400})+tx(X+40,515,l2[1],{s:34,c:c2,w:phase===2?700:400});
-    s+=tx(X+40,620,'（探討活動 5-1 注意事項 '+(hot?'1':'2')+'）',{s:26,c:'#6b7280'});
-    s+=tx(X+40,700,run?'':(hot?'已標註高記號':'已標註低記號'),{s:32,c:'#16a34a',w:700});
   } else if(n===3){
     s+=tx(X+40,170,'未知溫度的水'+(A.unk?' '+A.unk:''),{s:40,w:700});
-    s+=tx(X+40,260,'液面會落在哪個區域？',{s:40,c:'#2563eb',w:700});
+    s+=tx(X+40,260,'液面會落在哪個區域？',{s:40,c:'#1c6fb8',w:700});
     s+=tx(X+40,350,'□ 高記號的上方',{s:36});
     s+=tx(X+40,415,'□ 高、低兩記號之間',{s:36});
     s+=tx(X+40,480,'□ 低記號的下方',{s:36});
-    s+=tx(X+40,600,A.unk?(A.run?'液面變化中…':'液面已穩定，請看液面在哪裡'):'請在下方選一杯水放進去',{s:32,c:'#475569'});
   } else if(n===4){
     const zone=L>60?'高記號的上方':L<10?'低記號的下方':'高、低兩記號之間';
-    s+=tx(X+40,160,'想一想 1',{s:34,w:700,c:'#2563eb'});
+    s+=tx(X+40,160,'想一想 1',{s:34,w:700,c:'#1c6fb8'});
     s+=tx(X+40,215,'水面升降到哪個區域？',{s:34});
     s+=tx(X+40,285,'→ '+zone,{s:42,w:700,c:L>60?'#ea580c':L<10?'#0284c7':'#16a34a'});
-    s+=tx(X+40,345,'（依實際情況填寫）',{s:24,c:'#6b7280'});
-    s+=tx(X+40,430,'想一想 2',{s:34,w:700,c:'#2563eb'});
+    s+=tx(X+40,430,'想一想 2',{s:34,w:700,c:'#1c6fb8'});
     s+=tx(X+40,485,'只看水面位置，能推斷溫度範圍嗎？',{s:32});
     s+=tx(X+40,545,'高於高記號 → 高於 60℃',{s:34,c:'#ea580c',w:700,op:L>60?1:.5});
     s+=tx(X+40,600,'低於低記號 → 低於 10℃',{s:34,c:'#0284c7',w:700,op:L<10?1:.5});
@@ -266,7 +263,7 @@ const LM=[
  {k:'abs',n:'絕對零度',ic:'❄️',c:'−273',f:'—',y:780}];
 let selB=null; const seenB=new Set();
 function enterB(n){
-  setCtrl(n===2?`<span class="lbl">點左邊的任一個溫度，看兩種溫標怎麼寫</span>`:'');
+  setCtrl('');
   setCap([
    `西元 <b>1724</b> 年，德國的<b>華倫海特</b>建立了最早的溫標──<b>華氏溫標</b>，單位是 <b>℉</b>，讓各地測量的溫度有共同的比較標準。`,
    `西元 <b>1742</b> 年，<b>攝氏</b>拿水結冰、沸騰時的溫度當<b>兩個固定點</b>，把中間平均切成 <b>100 格</b>，每 1 格就是 1 度，這就是<b>攝氏溫標</b>，單位是 <b>℃</b>。`,
@@ -278,13 +275,13 @@ function renderB(){
   const dimC=n===0?.22:1, dimF=n===1?.22:1;
   s+=`<defs><linearGradient id="thg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ef4444"/><stop offset=".3" stop-color="#f59e0b"/><stop offset=".5" stop-color="#22c55e"/><stop offset=".75" stop-color="#3b82f6"/><stop offset="1" stop-color="#6d28d9"/></linearGradient></defs>`;
   s+=`<rect x="360" y="80" width="64" height="740" rx="32" fill="url(#thg)" stroke="#475569" stroke-width="3"/>`;
-  s+=tx(250,56,'攝氏 ℃',{s:32,w:700,a:'middle',c:'#dc2626',op:dimC})+tx(535,56,'華氏 ℉',{s:32,w:700,a:'middle',c:'#2563eb',op:dimF});
+  s+=tx(250,56,'攝氏 ℃',{s:32,w:700,a:'middle',c:'#dc2626',op:dimC})+tx(535,56,'華氏 ℉',{s:32,w:700,a:'middle',c:'#1c6fb8',op:dimF});
   for(const m of LM){
     const sel=selB===m.k;
     s+=`<g style="cursor:pointer" onclick="pickB('${m.k}')"><rect x="60" y="${m.y-52}" width="800" height="104" rx="16" fill="${sel?'#fef9c3':'#ffffff'}" fill-opacity="${sel?1:.01}" stroke="${sel?'#eab308':'none'}" stroke-width="4"/>`;
     s+=`<line x1="300" y1="${m.y}" x2="470" y2="${m.y}" stroke="#475569" stroke-width="3"/>`;
     s+=tx(290,m.y+13,m.c,{s:38,w:700,a:'end',c:'#dc2626',op:dimC});
-    s+=tx(480,m.y+13,m.f,{s:38,w:700,c:'#2563eb',op:dimF});
+    s+=tx(480,m.y+13,m.f,{s:38,w:700,c:'#1c6fb8',op:dimF});
     s+=tx(610,m.y+13,m.ic+' '+m.n,{s:34});
     s+='</g>';
   }
@@ -292,13 +289,11 @@ function renderB(){
   const X=900;
   s+=`<rect x="${X}" y="90" width="660" height="720" rx="18" fill="#fff" stroke="#d8dee8" stroke-width="3"/>`;
   if(n===0){
-    s+=tx(X+40,170,'華氏溫標　單位 ℉',{s:42,w:700,c:'#2563eb'});
+    s+=tx(X+40,170,'華氏溫標　單位 ℉',{s:42,w:700,c:'#1c6fb8'});
     s+=tx(X+40,260,'1724 年',{s:60,w:700});
     s+=tx(X+40,330,'德國的華倫海特',{s:36});
     s+=tx(X+40,380,'（Fahrenheit）',{s:28,c:'#6b7280'});
-    s+=tx(X+40,470,'訂定出「第一個」溫標',{s:40,w:700});
-    s+=tx(X+40,540,'讓溫度測量有共同標準',{s:34,c:'#475569'});
-    s+=tx(X+40,660,'圖中：水結冰 32℉、水沸騰 212℉',{s:32,c:'#2563eb'});
+    s+=tx(X+40,660,'圖中：水結冰 32℉、水沸騰 212℉',{s:32,c:'#1c6fb8'});
   } else if(n===1){
     s+=tx(X+40,160,'攝氏溫標　單位 ℃',{s:42,w:700,c:'#dc2626'});
     s+=tx(X+40,225,'1742 年　攝氏（Celsius）',{s:30});
@@ -310,18 +305,15 @@ function renderB(){
     s+=tx(x0,yR+80,'水結冰',{s:30,a:'middle',w:700})+tx(x0,yR+120,'0℃',{s:34,a:'middle',c:'#dc2626',w:700});
     s+=tx(x1,yR+80,'水沸騰',{s:30,a:'middle',w:700})+tx(x1,yR+120,'100℃',{s:34,a:'middle',c:'#dc2626',w:700});
     s+=tx((x0+x1)/2,yR-60,'中間平均畫分 100 等分，每 1 等分 = 1 度',{s:28,a:'middle',c:'#92400e',w:700});
-    s+=tx(X+40,740,'這就是「1 ℃」的由來',{s:34,w:700,c:'#dc2626'});
   } else {
     const m=LM.find(z=>z.k===selB);
     s+=tx(X+40,160,'兩種溫標的對照',{s:40,w:700});
-    if(!m){ s+=tx(X+40,260,'← 點左邊任一個溫度',{s:38,c:'#2563eb',w:700}); s+=tx(X+40,330,'看它在攝氏、華氏各是幾度',{s:34,c:'#475569'});}
+    if(!m){ s+=tx(X+40,260,'← 點左邊任一個溫度',{s:38,c:'#1c6fb8',w:700}); s+=tx(X+40,330,'看它在攝氏、華氏各是幾度',{s:34,c:'#475569'});}
     else{
       s+=tx(X+40,260,m.ic+' '+m.n,{s:50,w:700});
       s+=tx(X+40,370,'攝氏　'+m.c+' ℃',{s:56,w:700,c:'#dc2626'});
-      s+=tx(X+40,470,m.f==='—'?'華氏　課本圖 5-3 未標示':'華氏　'+m.f+' ℉',{s:m.f==='—'?36:56,w:700,c:'#2563eb'});
+      s+=tx(X+40,470,m.f==='—'?'華氏　課本圖 5-3 未標示':'華氏　'+m.f+' ℉',{s:m.f==='—'?36:56,w:700,c:'#1c6fb8'});
     }
-    s+=tx(X+40,640,'同一個溫度，兩種溫標的數字不同',{s:34,c:'#475569'});
-    s+=tx(X+40,700,'已看過 '+seenB.size+' / 5 項',{s:30,c:seenB.size===5?'#16a34a':'#6b7280',w:700});
   }
   $('#svg').innerHTML=s;
 }
@@ -341,7 +333,7 @@ function enterC(n){
   if(n>=2&&C.n[1]<1)C.n[1]=1;
   if(n>=3){C.n=[6,6];}
   const k=n===2?1:0; C.cur=C.n[k]?(k?T100:T50)[C.n[k]-1]:25; C.heating=false;
-  setCtrl(n===1||n===2?`<button class="btn primary" onclick="heatC()">🔥 加熱 30 秒並記錄</button><button class="btn" onclick="heatC(true)">一次記完</button><span class="lbl">（數據為課本 p.132 的資料）</span>`:'');
+  setCtrl(n===1||n===2?`<button class="btn primary" onclick="heatC()">🔥 加熱 30 秒並記錄</button>`:'');
   setCap([
    `<b>步驟 1–2</b>：燒杯（250 mL）裡放 50 g 的水，先量初溫 T₀（課本資料是 25.0℃）。放在陶瓷纖維網上用酒精燈加熱，每 30 秒讀一次水溫 T，再算出上升溫度（T − T₀）。`,
    `<b>加熱 50 公克的水</b>：每按一次＝加熱 30 秒。記錄水溫 T，算出上升溫度（T − T₀），並把數據點在方格紙上。`,
@@ -389,15 +381,12 @@ function renderC(){
     s+=tx(70,170,'每分鐘約上升（由表中數據算出）',{s:26,c:'#6b7280'});
     s+=tx(70,250,'50 公克：約 7.2 ℃',{s:40,w:700,c:'#16a34a'});
     s+=tx(70,330,'100 公克：約 3.6 ℃',{s:40,w:700,c:'#dc2626'});
-    s+=tx(70,385,'同一熱源，水量愈多，升溫愈慢',{s:28,c:'#475569'});
   } else {
     s+=`<rect x="40" y="110" width="480" height="470" rx="16" fill="#fff" stroke="#16a34a" stroke-width="4"/>`;
     s+=tx(70,180,'熱源穩定時：',{s:32,c:'#475569'});
     s+=tx(70,250,'加熱時間 ∝ 熱量',{s:40,w:700});
     s+=tx(70,330,'H ∝ m × ΔT',{s:60,w:700,c:'#16a34a'});
     s+=tx(70,400,'m：水的質量　ΔT：上升溫度',{s:28,c:'#475569'});
-    s+=tx(70,470,'相同上升溫度 → 時間 ∝ 水量',{s:32});
-    s+=tx(70,530,'相同水量 → 時間 ∝ 上升溫度',{s:32});
   }
   // --- 中：數據表 ---
   const tx0=560,cw=[110,105,105,105,105],cx=[tx0];for(const w of cw)cx.push(cx[cx.length-1]+w);
@@ -458,7 +447,7 @@ function renderQ(){
    <div class="opts">${q.o.map((t,i)=>`<button class="opt ${ans!=null?(i===q.a?'right':(i===ans?'wrong':'')):''}" data-o="${i}"><b>${L[i]}</b>${t}</button>`).join('')}</div>
    <div class="expl ${ans!=null?'on':''}"><b>答案：${L[q.a]}</b>　${q.e}</div>
    <div class="qnav"><button class="btn" data-a="prev" ${qi===0?'disabled':''}>上一題</button><button class="btn primary" data-a="next" ${qi===9?'disabled':''}>下一題</button>
-   <button class="btn" data-a="show">公布答案</button><button class="btn" data-a="reset">重來</button>
+   
    <span class="qscore">已作答 ${qa.filter(x=>x!=null).length}/10　答對 ${qa.filter((x,i)=>x===Q[i].a).length}</span></div>`;
 }
 $('#quiz').onclick=e=>{

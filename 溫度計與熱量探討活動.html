@@ -126,7 +126,7 @@ const TABS={
  D:{n:'課堂練習',s:'10 題'}};
 let tab='A'; const step={A:0,B:0,C:0};
 $('#tabs').innerHTML=Object.keys(TABS).map(k=>`<button role="tab" data-t="${k}" aria-selected="false">${TABS[k].n}<small>${TABS[k].s}</small></button>`).join('');
-$('#tabs').onclick=e=>{const t=e.target.dataset.t; if(t)setTab(t);};
+$('#tabs').onclick=e=>{const b=e.target.closest('button[data-t]'); if(b)setTab(b.dataset.t);};
 function setTab(t){
   tab=t; document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
   const isD=t==='D'; $('#quiz').classList.toggle('on',isD); $('#svg').style.visibility=isD?'hidden':'visible';

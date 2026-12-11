@@ -246,19 +246,24 @@ function renderA(){
 /* ================= ② 水的 4℃ ================= */
 const dens=T=>1-((T-3.9863)**2*(T+288.9414))/(508929.2*(T+68.12963));   // 純水密度（以最大值為 1）
 const volN=T=>1/dens(T);
-const B={T:16,lo:16,hi:16,start:16,anim:null};
-function setB(T){B.T=T;B.lo=Math.min(B.lo,T);B.hi=Math.max(B.hi,T);}
-function playB(to){B.start=B.T;B.anim={from:B.T,to,t0:performance.now(),dur:Math.abs(B.T-to)*520+600};}
+const SF=T=>1+8*Math.sqrt(Math.max(0,volN(T)-1));   // 分子間距（示意：已放大；4℃ 最小＝1）
+const B={T:16,lo:16,hi:16,anim:null,trend:0,dir:0};
+function setB(T){
+  const f0=SF(B.T),f1=SF(T);
+  if(T!==B.T){B.dir=Math.sign(T-B.T); if(Math.abs(f1-f0)>1e-7)B.trend=Math.sign(f1-f0);}
+  B.T=T;B.lo=Math.min(B.lo,T);B.hi=Math.max(B.hi,T);
+}
+function playB(to){B.anim={from:B.T,to,t0:performance.now(),dur:Math.abs(B.T-to)*520+600};}
+function slB(){return `<span class="lbl">溫度</span><input type="range" min="0" max="16" step="0.1" value="${B.T.toFixed(1)}" id="bSl" oninput="B.anim=null;setB(+this.value);renderB()"><span class="lbl">（拖曳調整溫度）</span>`;}
 function enterB(n){
-  B.anim=null;
-  if(n===0){B.T=16;B.lo=B.hi=B.start=16;setCtrl(`<button class="btn primary" onclick="enterB(0);playB(4)">▶ 降溫到 4℃</button><button class="btn" onclick="enterB(0)">↺ 重來</button>`);}
-  if(n===1){B.T=4;B.lo=B.hi=B.start=4;setCtrl(`<button class="btn primary" onclick="enterB(1);playB(0)">▶ 再降到 0℃</button><button class="btn" onclick="enterB(1)">↺ 重來</button>`);}
-  if(n===2){B.lo=0;B.hi=16;B.T=12;B.start=4;tick('b1');
-    setCtrl(`<span class="lbl">溫度</span><input type="range" min="0" max="16" step="0.1" value="12" oninput="B.T=+this.value;renderB()"><span class="lbl">（拖曳看體積與密度）</span>`);}
+  B.anim=null;B.dir=0;B.trend=0;
+  if(n===0){B.T=16;B.lo=B.hi=16;setCtrl(`<button class="btn primary" onclick="enterB(0);playB(4)">▶ 降溫到 4℃</button><button class="btn" onclick="enterB(0)">↺ 重來</button>`+slB());}
+  if(n===1){B.T=4;B.lo=B.hi=4;setCtrl(`<button class="btn primary" onclick="enterB(1);playB(0)">▶ 再降到 0℃</button><button class="btn" onclick="enterB(1)">↺ 重來</button>`+slB());}
+  if(n===2){B.lo=0;B.hi=16;B.T=12;tick('b1');setCtrl(slB());}
   setCap([
-   `<b>水溫從 16℃ 慢慢降到 4℃</b>：按「降溫」，看細管裡的液面，以及右邊兩張圖的曲線。`,
-   `<b>水溫從 4℃ 繼續降到 0℃</b>（還沒結冰）：液面會怎麼走？對照上一步。`,
-   `<b>結論</b>：水在 <b>4℃</b> 時體積最小、密度最大。水溫低於 4℃ 時，體積反而隨溫度下降而<b>變大</b>，是熱脹冷縮的例外。`][n]);
+   `<b>水溫從 16℃ 慢慢降到 4℃</b>：按「降溫」或自己拖曳溫度，同時看水分子的間距、體積曲線、密度曲線。`,
+   `<b>水溫從 4℃ 繼續降到 0℃</b>（還沒結冰）：水分子的間距會怎麼變？體積、密度呢？對照上一步。`,
+   `<b>結論</b>：水在 <b>4℃</b> 時體積最小、密度最大，水分子的間距也最小。水溫低於 4℃ 時，體積反而隨溫度下降而<b>變大</b>，是熱脹冷縮的例外。`][n]);
   renderB();
 }
 function chartB(x,y,w,h,ymin,ymax,ticks,fn,title,col,mk){
@@ -268,33 +273,44 @@ function chartB(x,y,w,h,ymin,ymax,ticks,fn,title,col,mk){
   for(const v of ticks)s+=`<line x1="${x}" y1="${py(v)}" x2="${x+w}" y2="${py(v)}" stroke="#e2e8f0" stroke-width="2"/>`+tx(x-8,py(v)+8,v.toFixed(4),{s:21,a:'end',c:'#475569'});
   for(let T=0;T<=16;T+=4)s+=`<line x1="${px(T)}" y1="${y}" x2="${px(T)}" y2="${y+h}" stroke="#e2e8f0" stroke-width="2"/>`+tx(px(T),y+h+30,T,{s:24,a:'middle',c:'#475569'});
   s+=tx(x+w,y+h+62,'溫度（℃）',{s:24,a:'end',c:'#64748b'});
-  let d='';for(let T=B.lo;T<=B.hi+1e-9;T+=0.25)d+=(d?'L':'M')+px(T).toFixed(1)+' '+py(fn(T)).toFixed(1);
-  if(B.hi>B.lo)d+='L'+px(B.hi).toFixed(1)+' '+py(fn(B.hi)).toFixed(1);
-  s+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="6" stroke-linejoin="round"/>`;
+  const path=(a,b)=>{let d='';for(let T=a;T<=b+1e-9;T+=0.25)d+=(d?'L':'M')+px(T).toFixed(1)+' '+py(fn(T)).toFixed(1);return d+'L'+px(b).toFixed(1)+' '+py(fn(b)).toFixed(1);};
+  s+=`<path d="${path(0,16)}" fill="none" stroke="${col}" stroke-width="4" opacity=".22"/>`;
+  if(B.hi>B.lo)s+=`<path d="${path(B.lo,B.hi)}" fill="none" stroke="${col}" stroke-width="7" stroke-linejoin="round"/>`;
   if(step.B===2){s+=`<line x1="${px(4)}" y1="${y}" x2="${px(4)}" y2="${y+h}" stroke="#7c3aed" stroke-width="3" stroke-dasharray="10 7"/>`+`<circle cx="${px(4)}" cy="${py(fn(4))}" r="10" fill="#7c3aed"/>`+tx(px(4)+16,y+mk[1],mk[0],{s:28,w:700,c:'#7c3aed'});}
-  s+=`<circle cx="${px(B.T)}" cy="${py(fn(B.T))}" r="12" fill="#fff" stroke="${col}" stroke-width="5"/>`;
+  s+=`<circle cx="${px(B.T)}" cy="${py(fn(B.T))}" r="13" fill="#fff" stroke="${col}" stroke-width="5"/>`;
   return s;
 }
-function renderB(){
-  if(tab!=='B')return;
+function renderB(now){
+  if(tab!=='B')return; now=now||performance.now();
   const n=step.B; let s='';
-  const V=volN(B.T),Dn=dens(B.T),lvl=h=>545-h,hh=100+(V-1)*100000;
-  // 細管燒瓶
-  s+=`<rect x="237" y="190" width="46" height="360" rx="6" fill="#f8fafc" stroke="#64748b" stroke-width="4"/>`;
-  s+=`<circle cx="260" cy="650" r="105" fill="#bae6fd" stroke="#64748b" stroke-width="5"/>`;
-  s+=`<rect x="241" y="${lvl(hh)}" width="38" height="${hh+10}" fill="#38bdf8"/>`;
-  s+=`<rect x="237" y="190" width="46" height="360" rx="6" fill="none" stroke="#64748b" stroke-width="4"/>`;
-  const ys=lvl(100+(volN(B.start)-1)*100000);
-  s+=`<line x1="200" y1="${ys}" x2="330" y2="${ys}" stroke="#94a3b8" stroke-width="3" stroke-dasharray="8 6"/>`+tx(340,ys+9,n===2?'4℃ 時液面最低':'起始液面',{s:24,c:'#64748b'});
-  if(n===2){const y4=lvl(100+(volN(3.9863)-1)*100000);s+=`<line x1="200" y1="${y4}" x2="330" y2="${y4}" stroke="#7c3aed" stroke-width="3" stroke-dasharray="8 6"/>`;}
-  s+=`<line x1="${215}" y1="${lvl(hh)}" x2="${305}" y2="${lvl(hh)}" stroke="#0c4a6e" stroke-width="5"/>`;
-  s+=tx(260,120,'T = '+B.T.toFixed(1)+' ℃',{s:48,w:700,a:'middle',c:'#0c4a6e'});
-  s+=tx(260,800,'1 公克純水（示意：液面升降已放大）',{s:24,a:'middle',c:'#64748b'});
+  const V=volN(B.T),Dn=dens(B.T),f=SF(B.T),s0=54,amp=2+B.T*0.75;
+  // 水分子（示意）
+  s+=tx(270,166,'水分子（示意）',{s:32,w:700,a:'middle',c:'#475569'});
+  s+=`<rect x="50" y="190" width="440" height="440" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="3"/>`;
+  const half=n=>2.5*s0*n+28;
+  if(n===2)s+=`<rect x="${270-half(1)}" y="${410-half(1)}" width="${2*half(1)}" height="${2*half(1)}" fill="none" stroke="#7c3aed" stroke-width="3" stroke-dasharray="10 7"/>`;
+  s+=`<rect x="${270-half(f)}" y="${410-half(f)}" width="${2*half(f)}" height="${2*half(f)}" fill="#eff6ff" fill-opacity=".7" stroke="#1c6fb8" stroke-width="4"/>`;
+  for(let r=0;r<6;r++)for(let c=0;c<6;c++){
+    const i=r*6+c,x=270+(c-2.5)*s0*f+Math.sin(now/(75+(i%5)*13)+i*1.9)*amp,y=410+(r-2.5)*s0*f+Math.cos(now/(70+(i%7)*11)+i*2.3)*amp;
+    const a=i*1.3+Math.sin(now/500+i)*0.7;
+    s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="14" fill="#60a5fa" stroke="#1d4ed8" stroke-width="2.5"/>`;
+    for(const k of [-0.9,0.9])s+=`<circle cx="${(x+17*Math.cos(a+k)).toFixed(1)}" cy="${(y+17*Math.sin(a+k)).toFixed(1)}" r="6.5" fill="#fff" stroke="#1d4ed8" stroke-width="2"/>`;
+  }
+  if(n===2)s+=tx(270,664,'虛線：4℃ 時的大小',{s:24,a:'middle',c:'#7c3aed'});
+  s+=tx(60,712,'分子之間的距離',{s:28,w:700});
+  s+=`<rect x="60" y="726" width="300" height="26" rx="6" fill="#e2e8f0"/><rect x="60" y="726" width="${300*f/1.3}" height="26" rx="6" fill="#ea580c"/>`;
+  s+=tx(60,782,'（示意：間距變化已放大）',{s:22,c:'#64748b'});
+  if(B.trend!==0){
+    const cool=B.dir<0;
+    s+=tx(270,850,(cool?'降溫':'升溫')+' → 分子間距'+(B.trend>0?'變大':'變小'),{s:40,w:700,a:'middle',c:B.trend>0?'#ea580c':'#0284c7'});
+  }
+  s+=tx(270,120,'T = '+B.T.toFixed(1)+' ℃',{s:54,w:700,a:'middle',c:'#0c4a6e'});
   // 圖表
-  s+=chartB(640,170,380,500,1.0000,1.0011,[1.0000,1.0005,1.0010],volN,'體積（cm³）','#ea580c',['4℃ 體積最小',70]);
-  s+=chartB(1160,170,380,500,0.9988,1.0001,[0.9990,0.9995,1.0000],dens,'密度（g/cm³）','#0284c7',['4℃ 密度最大',440]);
-  s+=tx(800,790,'體積　'+V.toFixed(5)+' cm³',{s:34,w:700,c:'#ea580c',a:'middle'});
-  s+=tx(1350,790,'密度　'+Dn.toFixed(5)+' g/cm³',{s:34,w:700,c:'#0284c7',a:'middle'});
+  s+=chartB(660,190,330,440,1.0000,1.0011,[1.0000,1.0005,1.0010],volN,'體積（cm³）','#ea580c',['4℃ 體積最小',70]);
+  s+=chartB(1190,190,330,440,0.9988,1.0001,[0.9990,0.9995,1.0000],dens,'密度（g/cm³）','#0284c7',['4℃ 密度最大',400]);
+  s+=tx(825,790,'體積　'+V.toFixed(5)+' cm³',{s:32,w:700,c:'#ea580c',a:'middle'});
+  s+=tx(1355,790,'密度　'+Dn.toFixed(5)+' g/cm³',{s:32,w:700,c:'#0284c7',a:'middle'});
+  s+=tx(1090,850,'（1 公克純水）',{s:24,c:'#64748b',a:'middle'});
   $('#svg').innerHTML=s;
 }
 
@@ -534,9 +550,13 @@ function choose(i){
 function loop(now){
   const dt=Math.min(0.05,(now-D.last)/1000);D.last=now;
   if(tab==='A'&&step.A===0)renderA();
-  if(tab==='B'&&B.anim){
-    const u=Math.min(1,(now-B.anim.t0)/B.anim.dur),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
-    setB(B.anim.from+(B.anim.to-B.anim.from)*e); if(u>=1)B.anim=null; renderB();
+  if(tab==='B'){
+    if(B.anim){
+      const u=Math.min(1,(now-B.anim.t0)/B.anim.dur),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
+      setB(B.anim.from+(B.anim.to-B.anim.from)*e); if(u>=1)B.anim=null;
+      const sl=$('#bSl'); if(sl)sl.value=B.T.toFixed(1);
+    }
+    renderB(now);
   }
   if(tab==='D'){
     if(D.dir!==0){

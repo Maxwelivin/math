@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>理化 5-4 熱對物質的影響</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap">
+<style>
+:root{--bg:#f6f2ee;--surface:#fff;--fg:#2a1d17;--muted:#6d5d55;--line:#e4d9d1;--accent:#c2410c;--accent-soft:#fdebdf;--cool:#1c6fb8;--good:#15803d;--bad:#c92a2a;
+  --display:"Noto Serif TC","Songti TC",serif;--body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{font-size:clamp(15px,1.02vw,21px)}
+body{margin:0;height:100vh;background:var(--bg);color:var(--fg);font-family:var(--body);line-height:1.6;overflow:hidden}
+.wrap{height:100%;max-width:1700px;margin:0 auto;padding:.55rem 1rem .7rem;display:flex;flex-direction:column;gap:.5rem}
+header{flex:none;display:flex;align-items:baseline;gap:.8rem}
+.unit{font-family:var(--display);font-weight:900;font-size:1.9rem;color:var(--accent);line-height:1}
+h1{font-family:var(--display);font-weight:900;font-size:1.7rem;margin:0;line-height:1.2}
+.sub{color:var(--muted);font-size:1.05rem}
+header .sp{flex:1}
+.home{color:var(--accent);font-weight:700;text-decoration:none;white-space:nowrap}
+.ckbtn{font:inherit;font-size:1rem;font-weight:700;padding:.3rem .9rem;border:2px solid var(--good);background:var(--surface);color:var(--good);border-radius:10px;cursor:pointer;white-space:nowrap}
+.ckbtn.on{background:var(--good);color:#fff}
+.ckbtn.pulse{animation:pulse .7s}
+@keyframes pulse{50%{transform:scale(1.12);box-shadow:0 0 0 .5rem rgba(21,128,61,.25)}}
+nav.tabs{flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+nav.tabs button{font:inherit;font-size:1.1rem;font-weight:700;padding:.35rem .5rem;border-radius:10px;border:2px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;line-height:1.3}
+nav.tabs button small{display:block;font-weight:400;font-size:.8rem;color:var(--muted)}
+nav.tabs button[aria-selected="true"]{border-color:var(--accent);background:var(--accent);color:#fff}
+nav.tabs button[aria-selected="true"] small{color:#ffe9dc}
+.stepbar{flex:none;display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
+.stepbar .chip{font:inherit;font-size:1rem;border:2px solid var(--line);background:var(--surface);border-radius:999px;padding:.15rem .8rem;cursor:pointer;color:var(--muted);white-space:nowrap}
+.stepbar .chip b{margin-right:.3rem}
+.stepbar .chip.past{border-color:var(--good);color:var(--good)}
+.stepbar .chip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:700}
+.stepbar .sp{flex:1}
+.btn{font:inherit;font-size:1.05rem;border:2px solid var(--line);background:var(--surface);color:var(--fg);border-radius:10px;padding:.3rem .9rem;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.btn:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.stagebox{flex:1;min-height:0;position:relative;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+svg.stage{width:100%;height:100%;display:block;user-select:none}
+.ctrl{flex:none;display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;font-size:1.05rem}
+.ctrl:empty{display:none}
+.ctrl .lbl{color:var(--muted)}
+.ctrl input[type=range]{width:min(24rem,40vw);accent-color:var(--accent)}
+.ctrl b{min-width:4rem}
+.cap{flex:none;background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:12px;padding:.4rem .9rem;font-size:1.2rem;min-height:3.4rem;display:flex;align-items:center}
+.cap b{color:var(--accent)}
+.drawer{position:fixed;top:3.2rem;right:1rem;width:min(27rem,92vw);max-height:calc(100vh - 4rem);overflow:auto;background:var(--surface);border:2px solid var(--good);border-radius:12px;box-shadow:0 .6rem 2rem rgba(0,0,0,.22);padding:.8rem 1rem;z-index:20;display:none}
+.drawer.on{display:block}
+.drawer h2{margin:0 0 .5rem;font-family:var(--display);font-size:1.3rem;color:var(--good)}
+.drawer label{display:flex;gap:.55rem;align-items:flex-start;padding:.3rem 0;font-size:1.05rem;border-bottom:1px dashed var(--line);cursor:pointer}
+.drawer input{width:1.2rem;height:1.2rem;margin-top:.25rem;accent-color:var(--good);flex:none}
+.drawer .pg{color:var(--muted);font-size:.85rem;white-space:nowrap}
+.quiz{position:absolute;inset:0;display:none;flex-direction:column;padding:1rem 1.6rem;overflow:auto;background:var(--surface)}
+.quiz.on{display:flex}
+.qhead{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .8rem;font-size:1.1rem;color:var(--muted)}
+.qhead .tag{padding:.1rem .6rem;border-radius:999px;background:var(--bg);font-size:.9rem;white-space:nowrap}
+.qhead .tag.book{background:#e6f4ea;color:var(--good)}
+.qdots{display:flex;flex-wrap:wrap;gap:.22rem;width:100%;order:3}
+.qdots i{width:1rem;height:1rem;border-radius:50%;border:2px solid var(--line);cursor:pointer;display:block}
+.qdots i.cur{border-color:var(--accent);box-shadow:0 0 0 3px rgba(194,65,12,.25)}
+.qdots i.ok{background:var(--good);border-color:var(--good)}
+.qdots i.no{background:var(--bad);border-color:var(--bad)}
+.qrow{display:flex;gap:1.5rem;align-items:center}
+.qrow .qtext{flex:1}
+.qfig{flex:none;width:min(24rem,40vw);border:1px solid var(--line);border-radius:10px;background:#fff}
+.qtext{font-size:1.85rem;font-weight:700;margin:1rem 0;line-height:1.55}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+.opt{font:inherit;font-size:1.5rem;text-align:left;padding:.7rem 1rem;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);cursor:pointer}
+.opt:hover{border-color:var(--accent)}
+.opt b{margin-right:.6rem;color:var(--accent)}
+.opt.right{border-color:var(--good);background:#e6f4ea}
+.opt.wrong{border-color:var(--bad);background:#fdecec}
+.expl{margin-top:.8rem;font-size:1.3rem;padding:.6rem 1rem;border-left:6px solid var(--good);background:#f1f8f3;border-radius:.4rem;display:none}
+.expl.on{display:block}
+.qnav{margin-top:auto;padding-top:.8rem;display:flex;gap:.6rem;align-items:center}
+.qscore{margin-left:auto;font-size:1.2rem;font-weight:700}
+@media (max-width:980px){body{height:auto;overflow:auto}.wrap{height:auto}nav.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.stagebox{height:70vw;min-height:20rem;flex:none}.opts{grid-template-columns:1fr}.qrow{flex-direction:column;align-items:stretch}.qfig{width:100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <span class="unit">第 5 章</span><h1>溫度與熱</h1><span class="sub">5-4 熱對物質的影響</span>
+  <span class="sp"></span>
+  <button class="ckbtn" id="ckbtn">這節課你要會 0/8</button>
+  <a class="home" href="index.html">← 回首頁</a>
+</header>
+<nav class="tabs" id="tabs" role="tablist"></nav>
+<nav class="stepbar" id="bar"></nav>
+<div class="stagebox">
+  <svg class="stage" id="svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet"></svg>
+  <div class="quiz" id="quiz"></div>
+</div>
+<div class="ctrl" id="ctrl"></div>
+<div class="cap" id="cap"></div>
+</div>
+<aside class="drawer" id="drawer"><h2>這節課你要會</h2><div id="cklist"></div>
+</aside>
+
+<script>
+const $=s=>document.querySelector(s);
+const tx=(x,y,s,o={})=>`<text x="${x}" y="${y}" font-size="${o.s||30}" fill="${o.c||'#1f2937'}" font-weight="${o.w||400}" text-anchor="${o.a||'start'}"${o.op!=null?` opacity="${o.op}"`:''}>${s}</text>`;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+/* ================= 檢核表（點按鈕才出現） ================= */
+const CK=[
+ ['a1','能說明熱對體積的影響：熱脹冷縮與生活應用','學習Check p.139'],
+ ['a2','多數物質有熱脹冷縮的性質；脹縮最明顯的是氣體，其次液體，固體最小','p.139・p.142'],
+ ['a3','熱脹冷縮的原因：粒子間距離改變，粒子本身大小不變','閱讀理解 p.139'],
+ ['b1','水在 4℃ 時體積最小、密度最大；低於 4℃ 體積反而變大','p.139'],
+ ['c1','能說明熱對物質狀態的影響：熔化、汽化吸熱；凝結、凝固放熱','學習Check p.140'],
+ ['d1','看懂水的加熱曲線：熔點、沸點，以及各段的狀態','p.140–141'],
+ ['d2','吸收熱量，溫度不一定上升（熔化、沸騰時溫度不變）','探究提問 p.140'],
+ ['e1','做完課本檢核試題 2 題','檢核試題 p.139・p.140']];
+const ck=new Set();
+function renderCk(){
+  $('#cklist').innerHTML=CK.map(([k,t,p])=>`<label><input type="checkbox" data-k="${k}" ${ck.has(k)?'checked':''}><span>${t} <span class="pg">${p}</span></span></label>`).join('');
+  $('#ckbtn').textContent=`這節課你要會 ${ck.size}/${CK.length}`;
+}
+function tick(k){ if(ck.has(k))return; ck.add(k); renderCk(); const b=$('#ckbtn'); b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse'); }
+$('#cklist').addEventListener('change',e=>{const k=e.target.dataset.k; if(!k)return; e.target.checked?ck.add(k):ck.delete(k); renderCk();});
+$('#ckbtn').onclick=()=>{const d=$('#drawer'); d.classList.toggle('on'); $('#ckbtn').classList.toggle('on',d.classList.contains('on'));};
+
+/* ================= 分頁與步驟 ================= */
+const TABS={
+ A:{n:'熱脹冷縮',s:'體積 p.139',steps:['粒子間距','脹縮程度','生活應用']},
+ B:{n:'水的 4℃',s:'體積 p.139',steps:['16℃ → 4℃','4℃ → 0℃','結論']},
+ C:{n:'三態變化與吸放熱',s:'狀態 p.140',steps:['吸熱的變化','放熱的變化','昇華與凝華']},
+ D:{n:'水的加熱曲線',s:'狀態 p.140–141',steps:['裝置','加熱','想一想','結論','反過來冷卻']},
+ E:{n:'課堂練習',s:'30 題'}};
+let tab='A'; const step={A:0,B:0,C:0,D:0};
+$('#tabs').innerHTML=Object.keys(TABS).map(k=>`<button role="tab" data-t="${k}" aria-selected="false">${TABS[k].n}<small>${TABS[k].s}</small></button>`).join('');
+$('#tabs').onclick=e=>{const b=e.target.closest('button[data-t]'); if(b)setTab(b.dataset.t);};
+function setTab(t){
+  tab=t; B.anim=null; D.dir=0;
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
+  const isE=t==='E'; $('#quiz').classList.toggle('on',isE); $('#svg').style.visibility=isE?'hidden':'visible';
+  $('#bar').hidden=isE; $('#ctrl').hidden=isE; $('#cap').hidden=isE;
+  if(isE){renderQ();return;}
+  go(step[t]);
+}
+function renderBar(){
+  const S=TABS[tab].steps,n=step[tab];
+  $('#bar').innerHTML=S.map((s,i)=>`<button class="chip ${i<n?'past':''} ${i===n?'on':''}" data-i="${i}"><b>${i+1}</b>${s}</button>`).join('')+
+   `<span class="sp"></span><button class="btn" id="bPrev" ${n===0?'disabled':''}>上一步</button><button class="btn primary" id="bNext" ${n===S.length-1?'disabled':''}>下一步</button>`;
+}
+$('#bar').onclick=e=>{
+  const c=e.target.closest('.chip'); if(c)return go(+c.dataset.i);
+  if(e.target.id==='bPrev')go(step[tab]-1); if(e.target.id==='bNext')go(step[tab]+1);
+};
+function go(n){
+  const S=TABS[tab].steps; n=Math.max(0,Math.min(S.length-1,n)); step[tab]=n;
+  renderBar();
+  if(tab==='A')enterA(n); if(tab==='B')enterB(n); if(tab==='C')enterC(n); if(tab==='D')enterD(n);
+}
+function setCap(h){$('#cap').innerHTML=h}
+function setCtrl(h){$('#ctrl').innerHTML=h}
+const PANEL=(X)=>`<rect x="${X}" y="90" width="660" height="720" rx="18" fill="#fff" stroke="#d8dee8" stroke-width="3"/>`;
+
+/* ================= ① 熱脹冷縮 ================= */
+const A={T:20,hot:false,seen:new Set()};
+function slA(){return `<span class="lbl">溫度</span><input type="range" min="20" max="100" step="1" value="${A.T}" oninput="A.T=+this.value;$('#aTv').textContent=A.T+'℃';chkA();renderA()"><b id="aTv">${A.T}℃</b><button class="btn" onclick="A.T=20;enterA(step.A)">降回 20℃</button>`;}
+function chkA(){ if(A.T>=90){ if(step.A===0)tick('a3'); if(step.A===1)tick('a2'); } }
+function setHot(h){A.hot=h;A.seen.add(h);if(A.seen.size===2)tick('a1');enterA(2);}
+function enterA(n){
+  if(n<2)setCtrl(slA());
+  else setCtrl(`<span class="lbl">溫度：</span><button class="btn ${!A.hot?'primary':''}" onclick="setHot(false)">❄️ 低溫</button><button class="btn ${A.hot?'primary':''}" onclick="setHot(true)">🔥 高溫</button>`);
+  setCap([
+   `拖曳溫度，觀察粒子：<b>粒子本身的大小不變</b>，變的是<b>粒子之間的距離</b>，所以物體的體積變大。`,
+   `升高相同的溫度，固體、液體、氣體都膨脹，但程度不同。脹縮的大小順序：<b>氣體 ＞ 液體 ＞ 固體</b>（圖中增加量已放大）。`,
+   `熱脹冷縮的生活應用：凹陷的乒乓球泡熱水會恢復原狀；橋面、鐵軌的接縫要預留空隙，避免熱膨脹時互相擠壓。`][n]);
+  renderA();
+}
+function dentPath(cx,cy,R,d){
+  let p='';for(let i=0;i<=120;i++){const th=i/120*Math.PI*2,dd=th-3.9;const r=R-d*Math.exp(-(dd*dd)/0.12);p+=(i?'L':'M')+(cx+r*Math.cos(th)).toFixed(1)+' '+(cy+r*Math.sin(th)).toFixed(1);}
+  return p+'Z';
+}
+function renderA(){
+  if(tab!=='A')return;
+  const n=step.A,e=(A.T-20)/80,now=performance.now(); let s='';
+  if(n===0){
+    const sp=56*(1+0.5*e),r=20,amp=1+4*e,cx=450,cy=470;
+    const h0=3*56/2+r+24,h1=3*sp/2+r+24;
+    s+=`<rect x="${cx-h0}" y="${cy-h0}" width="${2*h0}" height="${2*h0}" fill="none" stroke="#94a3b8" stroke-width="3" stroke-dasharray="10 8"/>`;
+    s+=`<rect x="${cx-h1}" y="${cy-h1}" width="${2*h1}" height="${2*h1}" fill="#eff6ff" fill-opacity=".6" stroke="#1c6fb8" stroke-width="4"/>`;
+    for(let rr=0;rr<4;rr++)for(let c=0;c<4;c++){
+      const i=rr*4+c,x=cx+(c-1.5)*sp+Math.sin(now/90+i*1.7)*amp,y=cy+(rr-1.5)*sp+Math.cos(now/80+i*2.3)*amp;
+      s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="#60a5fa" stroke="#1d4ed8" stroke-width="3"/>`;
+    }
+    s+=tx(cx,84,'物質內的粒子（示意）',{s:34,a:'middle',w:700,c:'#475569'});
+    s+=tx(cx,730,'虛線：20℃ 時的大小',{s:26,a:'middle',c:'#64748b'});
+    const X=900; s+=PANEL(X);
+    s+=tx(X+40,170,'溫度　'+A.T+' ℃',{s:52,w:700,c:'#c2410c'});
+    s+=tx(X+40,270,'粒子本身的大小',{s:34,w:700});
+    s+=`<rect x="${X+40}" y="290" width="300" height="34" rx="8" fill="#16a34a"/>`+tx(X+370,318,'不變',{s:34,w:700,c:'#16a34a'});
+    s+=tx(X+40,430,'粒子之間的距離',{s:34,w:700});
+    s+=`<rect x="${X+40}" y="450" width="300" height="34" rx="8" fill="#e2e8f0"/><rect x="${X+40}" y="450" width="${300*sp/56}" height="34" rx="8" fill="#ea580c" opacity=".9"/>`;
+    s+=tx(X+40+300*sp/56+30,478,e>0.03?'變大':'',{s:34,w:700,c:'#ea580c'});
+    if(e>0.03)s+=tx(X+40,640,'→ 物體的體積變大',{s:44,w:700,c:'#1c6fb8'});
+  } else if(n===1){
+    const cols=[{n:'固體',sub:'（鐵棒）',k:.04,c:'#94a3b8',x:200},{n:'液體',sub:'（水）',k:.15,c:'#38bdf8',x:470},{n:'氣體',sub:'（空氣）',k:.40,c:'#fcd34d',x:740}];
+    const base=800,H0=300;
+    for(const c of cols){
+      const h=H0*(1+c.k*e);
+      s+=`<rect x="${c.x-70}" y="${base-h}" width="140" height="${h}" fill="${c.c}" fill-opacity=".75" stroke="#475569" stroke-width="4"/>`;
+      s+=`<line x1="${c.x-100}" y1="${base-H0}" x2="${c.x+100}" y2="${base-H0}" stroke="#64748b" stroke-width="3" stroke-dasharray="8 6"/>`;
+      s+=tx(c.x,base+48,c.n,{s:36,w:700,a:'middle'})+tx(c.x,base+84,c.sub,{s:26,a:'middle',c:'#64748b'});
+    }
+    s+=tx(40,base-H0+30,'原高度',{s:22,c:'#64748b'});
+    s+=tx(470,80,'溫度　'+A.T+' ℃',{s:48,w:700,a:'middle',c:'#c2410c'});
+    s+=tx(470,125,'（示意：增加量已放大，非實際比例）',{s:24,a:'middle',c:'#64748b'});
+    const X=900; s+=PANEL(X);
+    s+=tx(X+40,170,'升高相同的溫度',{s:42,w:700});
+    s+=tx(X+40,250,'三種狀態的體積都變大',{s:34,c:'#475569'});
+    if(A.T>=90){
+      s+=tx(X+40,400,'氣體　脹得最多',{s:46,w:700,c:'#ca8a04'});
+      s+=tx(X+40,480,'液體　其次',{s:46,w:700,c:'#0284c7'});
+      s+=tx(X+40,560,'固體　最小',{s:46,w:700,c:'#64748b'});
+      s+=tx(X+40,700,'氣體 ＞ 液體 ＞ 固體',{s:56,w:700,c:'#c2410c'});
+    } else s+=tx(X+40,400,'← 把溫度拖到 100℃',{s:40,w:700,c:'#1c6fb8'});
+  } else {
+    const g=A.hot?10:62;
+    // 乒乓球
+    s+=tx(400,90,'凹陷的乒乓球',{s:40,w:700,a:'middle'});
+    s+=`<path d="${dentPath(400,420,150,A.hot?0:52)}" fill="#fff7ed" stroke="#ea580c" stroke-width="6"/>`;
+    if(A.hot){
+      s+=`<rect x="190" y="470" width="420" height="250" rx="16" fill="#fb923c" fill-opacity=".45" stroke="#c2410c" stroke-width="4"/>`;
+      s+=tx(400,760,'泡熱水 → 球殼受熱，恢復圓形',{s:32,a:'middle',w:700,c:'#c2410c'});
+    } else s+=tx(400,760,'還沒加熱 → 球殼凹陷',{s:32,a:'middle',w:700,c:'#0284c7'});
+    // 橋面
+    s+=tx(1220,90,'橋面的伸縮縫',{s:40,w:700,a:'middle'});
+    s+=`<rect x="890" y="450" width="${330-g/2}" height="64" fill="#cbd5e1" stroke="#475569" stroke-width="4"/><rect x="${1220+g/2}" y="450" width="${330-g/2}" height="64" fill="#cbd5e1" stroke="#475569" stroke-width="4"/>`;
+    s+=`<rect x="930" y="514" width="50" height="270" fill="#94a3b8"/><rect x="1460" y="514" width="50" height="270" fill="#94a3b8"/><line x1="860" y1="784" x2="1580" y2="784" stroke="#475569" stroke-width="6"/>`;
+    s+=tx(1220,430,'伸縮縫',{s:26,a:'middle',c:'#64748b'});
+    s+=tx(1220,230,A.hot?'☀️':'❄️',{s:90,a:'middle'});
+    s+=tx(1220,640,A.hot?'高溫：橋面膨脹，縫變窄':'低溫：橋面收縮，縫變寬',{s:32,a:'middle',w:700,c:A.hot?'#c2410c':'#0284c7'});
+    s+=tx(1220,700,'鐵軌接縫的空隙也是同樣道理',{s:28,a:'middle',c:'#475569'});
+  }
+  $('#svg').innerHTML=s;
+}
+
+/* ================= ② 水的 4℃ ================= */
+const dens=T=>1-((T-3.9863)**2*(T+288.9414))/(508929.2*(T+68.12963));   // 純水密度（以最大值為 1）
+const volN=T=>1/dens(T);
+const B={T:16,lo:16,hi:16,start:16,anim:null};
+function setB(T){B.T=T;B.lo=Math.min(B.lo,T);B.hi=Math.max(B.hi,T);}
+function playB(to){B.start=B.T;B.anim={from:B.T,to,t0:performance.now(),dur:Math.abs(B.T-to)*520+600};}
+function enterB(n){
+  B.anim=null;
+  if(n===0){B.T=16;B.lo=B.hi=B.start=16;setCtrl(`<button class="btn primary" onclick="enterB(0);playB(4)">▶ 降溫到 4℃</button><button class="btn" onclick="enterB(0)">↺ 重來</button>`);}
+  if(n===1){B.T=4;B.lo=B.hi=B.start=4;setCtrl(`<button class="btn primary" onclick="enterB(1);playB(0)">▶ 再降到 0℃</button><button class="btn" onclick="enterB(1)">↺ 重來</button>`);}
+  if(n===2){B.lo=0;B.hi=16;B.T=12;B.start=4;tick('b1');
+    setCtrl(`<span class="lbl">溫度</span><input type="range" min="0" max="16" step="0.1" value="12" oninput="B.T=+this.value;renderB()"><span class="lbl">（拖曳看體積與密度）</span>`);}
+  setCap([
+   `<b>水溫從 16℃ 慢慢降到 4℃</b>：按「降溫」，看細管裡的液面，以及右邊兩張圖的曲線。`,
+   `<b>水溫從 4℃ 繼續降到 0℃</b>（還沒結冰）：液面會怎麼走？對照上一步。`,
+   `<b>結論</b>：水在 <b>4℃</b> 時體積最小、密度最大。水溫低於 4℃ 時，體積反而隨溫度下降而<b>變大</b>，是熱脹冷縮的例外。`][n]);
+  renderB();
+}
+function chartB(x,y,w,h,ymin,ymax,ticks,fn,title,col,mk){
+  const px=T=>x+T/16*w,py=v=>y+h-(v-ymin)/(ymax-ymin)*h; let s='';
+  s+=tx(x+w/2,y-18,title,{s:30,w:700,a:'middle',c:col});
+  s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff" stroke="#475569" stroke-width="2.5"/>`;
+  for(const v of ticks)s+=`<line x1="${x}" y1="${py(v)}" x2="${x+w}" y2="${py(v)}" stroke="#e2e8f0" stroke-width="2"/>`+tx(x-8,py(v)+8,v.toFixed(4),{s:21,a:'end',c:'#475569'});
+  for(let T=0;T<=16;T+=4)s+=`<line x1="${px(T)}" y1="${y}" x2="${px(T)}" y2="${y+h}" stroke="#e2e8f0" stroke-width="2"/>`+tx(px(T),y+h+30,T,{s:24,a:'middle',c:'#475569'});
+  s+=tx(x+w,y+h+62,'溫度（℃）',{s:24,a:'end',c:'#64748b'});
+  let d='';for(let T=B.lo;T<=B.hi+1e-9;T+=0.25)d+=(d?'L':'M')+px(T).toFixed(1)+' '+py(fn(T)).toFixed(1);
+  if(B.hi>B.lo)d+='L'+px(B.hi).toFixed(1)+' '+py(fn(B.hi)).toFixed(1);
+  s+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="6" stroke-linejoin="round"/>`;
+  if(step.B===2){s+=`<line x1="${px(4)}" y1="${y}" x2="${px(4)}" y2="${y+h}" stroke="#7c3aed" stroke-width="3" stroke-dasharray="10 7"/>`+`<circle cx="${px(4)}" cy="${py(fn(4))}" r="10" fill="#7c3aed"/>`+tx(px(4)+16,y+mk[1],mk[0],{s:28,w:700,c:'#7c3aed'});}
+  s+=`<circle cx="${px(B.T)}" cy="${py(fn(B.T))}" r="12" fill="#fff" stroke="${col}" stroke-width="5"/>`;
+  return s;
+}
+function renderB(){
+  if(tab!=='B')return;
+  const n=step.B; let s='';
+  const V=volN(B.T),Dn=dens(B.T),lvl=h=>545-h,hh=100+(V-1)*100000;
+  // 細管燒瓶
+  s+=`<rect x="237" y="190" width="46" height="360" rx="6" fill="#f8fafc" stroke="#64748b" stroke-width="4"/>`;
+  s+=`<circle cx="260" cy="650" r="105" fill="#bae6fd" stroke="#64748b" stroke-width="5"/>`;
+  s+=`<rect x="241" y="${lvl(hh)}" width="38" height="${hh+10}" fill="#38bdf8"/>`;
+  s+=`<rect x="237" y="190" width="46" height="360" rx="6" fill="none" stroke="#64748b" stroke-width="4"/>`;
+  const ys=lvl(100+(volN(B.start)-1)*100000);
+  s+=`<line x1="200" y1="${ys}" x2="330" y2="${ys}" stroke="#94a3b8" stroke-width="3" stroke-dasharray="8 6"/>`+tx(340,ys+9,n===2?'4℃ 時液面最低':'起始液面',{s:24,c:'#64748b'});
+  if(n===2){const y4=lvl(100+(volN(3.9863)-1)*100000);s+=`<line x1="200" y1="${y4}" x2="330" y2="${y4}" stroke="#7c3aed" stroke-width="3" stroke-dasharray="8 6"/>`;}
+  s+=`<line x1="${215}" y1="${lvl(hh)}" x2="${305}" y2="${lvl(hh)}" stroke="#0c4a6e" stroke-width="5"/>`;
+  s+=tx(260,120,'T = '+B.T.toFixed(1)+' ℃',{s:48,w:700,a:'middle',c:'#0c4a6e'});
+  s+=tx(260,800,'1 公克純水（示意：液面升降已放大）',{s:24,a:'middle',c:'#64748b'});
+  // 圖表
+  s+=chartB(640,170,380,500,1.0000,1.0011,[1.0000,1.0005,1.0010],volN,'體積（cm³）','#ea580c',['4℃ 體積最小',70]);
+  s+=chartB(1160,170,380,500,0.9988,1.0001,[0.9990,0.9995,1.0000],dens,'密度（g/cm³）','#0284c7',['4℃ 密度最大',440]);
+  s+=tx(800,790,'體積　'+V.toFixed(5)+' cm³',{s:34,w:700,c:'#ea580c',a:'middle'});
+  s+=tx(1350,790,'密度　'+Dn.toFixed(5)+' g/cm³',{s:34,w:700,c:'#0284c7',a:'middle'});
+  $('#svg').innerHTML=s;
+}
+
+/* ================= ③ 三態變化與吸放熱 ================= */
+const CH={
+ melt:{n:'熔化',a:'固態',b:'液態',heat:1},freeze:{n:'凝固',a:'液態',b:'固態',heat:0},
+ vap:{n:'汽化',a:'液態',b:'氣態',heat:1},cond:{n:'凝結',a:'氣態',b:'液態',heat:0},
+ sub:{n:'昇華',a:'固態',b:'氣態',heat:1},dep:{n:'凝華',a:'氣態',b:'固態',heat:0}};
+const CSTEP=[['melt','vap'],['freeze','cond'],['sub','dep']];
+let selC='melt';
+function enterC(n){
+  selC=CSTEP[n][0]; setCtrl('');
+  if(n===2)tick('c1');
+  setCap([
+   `<b>吸收熱量</b>的變化：固態 → 液態（<b>熔化</b>）、液態 → 氣態（<b>汽化</b>）。吸熱，物質才能變到「更鬆散」的狀態。`,
+   `<b>放出熱量</b>的變化：氣態 → 液態（<b>凝結</b>）、液態 → 固態（<b>凝固</b>）。放熱，物質變到「更緊密」的狀態。`,
+   `固態不經液態、直接變氣態叫<b>昇華</b>（吸熱）；氣態直接變固態叫<b>凝華</b>（放熱）。點圖上的變化名稱可以看說明。`][n]);
+  renderC();
+}
+function pickC(k){selC=k;renderC();}
+function arrow(x1,y1,x2,y2,c,w,op){
+  const dx=Math.sign(x2-x1);
+  return `<line x1="${x1}" y1="${y1}" x2="${x2-dx*18}" y2="${y2}" stroke="${c}" stroke-width="${w}" opacity="${op}"/><polygon points="${x2},${y2} ${x2-dx*30},${y2-14} ${x2-dx*30},${y2+14}" fill="${c}" opacity="${op}"/>`;
+}
+function renderC(){
+  if(tab!=='C')return;
+  const n=step.C,act=CSTEP[n]; let s='';
+  const cards=[{x:80,n:'固態（冰）',t:0},{x:650,n:'液態（水）',t:1},{x:1220,n:'氣態（水蒸氣）',t:2}];
+  for(const c of cards){
+    s+=`<rect x="${c.x}" y="190" width="300" height="300" rx="18" fill="#f8fafc" stroke="#94a3b8" stroke-width="4"/>`;
+    s+=tx(c.x+150,236,c.n,{s:32,w:700,a:'middle'});
+    if(c.t===0)for(let r=0;r<4;r++)for(let k=0;k<4;k++)s+=`<circle cx="${c.x+66+k*56}" cy="${292+r*52}" r="19" fill="#60a5fa" stroke="#1d4ed8" stroke-width="3"/>`;
+    if(c.t===1){const P=[[70,330],[130,300],[200,350],[250,300],[90,400],[160,430],[230,420],[260,360],[50,260],[150,230],[230,235],[120,355]];for(const p of P)s+=`<circle cx="${c.x+15+p[0]*.9}" cy="${270+(p[1]-190)*.75}" r="19" fill="#60a5fa" stroke="#1d4ed8" stroke-width="3"/>`;}
+    if(c.t===2){const P=[[60,240],[220,230],[150,330],[250,420],[70,430],[200,290],[110,250]];for(const p of P)s+=`<circle cx="${c.x+15+p[0]*.9}" cy="${270+(p[1]-190)*.75}" r="19" fill="#60a5fa" stroke="#1d4ed8" stroke-width="3"/>`;}
+  }
+  const col=k=>CH[k].heat?'#dc2626':'#0284c7';
+  const op=k=>act.includes(k)?1:.2, wd=k=>(k===selC?10:6);
+  const hit=(k,x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff" fill-opacity=".01" style="cursor:pointer" onclick="pickC('${k}')"/>`;
+  // 橫向箭頭
+  const H=[['melt',380,650,280,'above'],['freeze',650,380,400,'below'],['vap',950,1220,280,'above'],['cond',1220,950,400,'below']];
+  for(const [k,x1,x2,y,pos] of H){
+    s+=arrow(x1+10,y,x2-10,y,col(k),wd(k),op(k));
+    const xm=(x1+x2)/2;
+    s+=tx(xm,pos==='above'?y-26:y+52,CH[k].n,{s:36,w:700,a:'middle',c:col(k),op:op(k)});
+    s+=tx(xm,pos==='above'?y+46:y-20,CH[k].heat?'吸熱':'放熱',{s:30,a:'middle',c:col(k),op:op(k)});
+    s+=hit(k,Math.min(x1,x2),y-70,Math.abs(x2-x1),140);
+  }
+  // 昇華／凝華
+  s+=`<path d="M230 185 Q800 60 1370 185" fill="none" stroke="${col('sub')}" stroke-width="${wd('sub')}" opacity="${op('sub')}"/><polygon points="1370,185 1345,160 1335,185" fill="${col('sub')}" opacity="${op('sub')}"/>`;
+  s+=tx(800,100,'昇華　吸熱',{s:36,w:700,a:'middle',c:col('sub'),op:op('sub')});
+  s+=hit('sub',560,40,480,90);
+  s+=`<path d="M1370 495 Q800 640 230 495" fill="none" stroke="${col('dep')}" stroke-width="${wd('dep')}" opacity="${op('dep')}"/><polygon points="230,495 255,520 265,495" fill="${col('dep')}" opacity="${op('dep')}"/>`;
+  s+=tx(800,626,'凝華　放熱',{s:36,w:700,a:'middle',c:col('dep'),op:op('dep')});
+  s+=hit('dep',560,560,480,90);
+  // 說明
+  const c=CH[selC];
+  s+=`<rect x="80" y="680" width="1440" height="180" rx="18" fill="#fff" stroke="${col(selC)}" stroke-width="5"/>`;
+  s+=tx(800,760,c.n+'：'+c.a+' → '+c.b,{s:56,w:700,a:'middle',c:col(selC)});
+  s+=tx(800,830,c.heat?'吸收熱量':'放出熱量',{s:46,w:700,a:'middle',c:col(selC)});
+  $('#svg').innerHTML=s;
+}
+
+/* ================= ④ 水的加熱曲線 ================= */
+const SEG=[['a',0,1.5,-20,0],['b',1.5,5.5,0,0],['c',5.5,11.5,0,100],['d',11.5,17.5,100,100],['e',17.5,19.5,100,125]];
+const TMAX=19.5,SEGC={a:'#ea580c',b:'#7c3aed',c:'#ea580c',d:'#7c3aed',e:'#ea580c'};
+const segAt=t=>{for(const s of SEG)if(t<=s[2])return s;return SEG[4];};
+const segU=t=>{const s=segAt(t);return clamp((t-s[1])/(s[2]-s[1]),0,1);};
+const tempAt=t=>{const s=segAt(t);return s[3]+(s[4]-s[3])*segU(t);};
+const D={t:0,dir:0,last:performance.now()};
+const PN=30,PW=360,PH=430;
+const prs=(()=>{let a=[...Array(PN).keys()],seed=7;const r=()=>(seed=(seed*16807)%2147483647)/2147483647;for(let i=PN-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;})();
+D.P=[...Array(PN).keys()].map(i=>{const lx=45+54*(i%6),ly=PH-246+54*Math.floor(i/6);return{x:lx,y:ly,lx,ly,a:i*2.1,rs:prs[i]/PN,rg:((prs[i]*13)%PN)/PN};});
+function fracD(){const k=segAt(D.t)[0],u=segU(D.t);return{sf:k==='a'?1:(k==='b'?1-u:0),gf:k==='d'?u:(k==='e'?1:0),k,u};}
+function stepP(dt,now){
+  const {sf,gf}=fracD(),T=tempAt(D.t),amp=1.5+Math.max(0,T+20)/30;
+  D.P.forEach((p,i)=>{
+    if(p.rs<sf){const jx=Math.sin(now/90+i*1.7)*amp,jy=Math.cos(now/80+i*2.3)*amp,k=Math.min(1,dt*10);p.x+=(p.lx+jx-p.x)*k;p.y+=(p.ly+jy-p.y)*k;}
+    else{
+      const gas=p.rg<gf,sp=gas?190:55+Math.max(0,T)*.35;
+      p.a+=(Math.random()-.5)*dt*(gas?6:16);
+      p.x+=Math.cos(p.a)*sp*dt;p.y+=Math.sin(p.a)*sp*dt;
+      const x0=12,x1=PW-12,y0=gas?12:176,y1=PH-12;
+      if(p.x<x0){p.x=x0;p.a=Math.PI-p.a;} if(p.x>x1){p.x=x1;p.a=Math.PI-p.a;}
+      if(p.y<y0){p.y=y0;p.a=-p.a;} if(p.y>y1){p.y=y1;p.a=-p.a;}
+    }
+  });
+}
+function slD(){return `<span class="lbl">時間</span><input type="range" min="0" max="${TMAX}" step="0.01" value="${D.t.toFixed(2)}" id="dSl" oninput="D.dir=0;D.t=+this.value;updBtn()">`;}
+function updBtn(){const b=$('#dPlay'); if(b)b.textContent=D.dir>0?'⏸ 暫停':'🔥 加熱';const c=$('#dCool'); if(c)c.textContent=D.dir<0?'⏸ 暫停':'❄️ 冷卻';}
+function playD(d){D.dir=D.dir===d?0:d;if(D.dir>0&&D.t>=TMAX)D.t=0;if(D.dir<0&&D.t<=0)D.t=TMAX;updBtn();}
+function enterD(n){
+  D.dir=0;
+  if(n===0)D.t=0;
+  if(n===1){D.t=0;}
+  if(n===2&&D.t<TMAX-0.001)D.t=TMAX;
+  if(n===4&&D.t<TMAX-0.001)D.t=TMAX;
+  if(n===3){tick('d1');tick('d2');}
+  if(n===0)setCtrl('');
+  if(n===1)setCtrl(`<button class="btn primary" id="dPlay" onclick="playD(1)">🔥 加熱</button><button class="btn" onclick="D.dir=0;D.t=0;updBtn()">↺ 重來</button>${slD()}`);
+  if(n===2||n===3)setCtrl(slD());
+  if(n===4)setCtrl(`<button class="btn primary" id="dCool" onclick="playD(-1)">❄️ 冷卻</button><button class="btn" id="dPlay" onclick="playD(1)">🔥 加熱</button>${slD()}`);
+  setCap([
+   `<b>裝置</b>：燒杯裡放著 −20℃ 的冰塊，用穩定的熱源持續加熱，一邊讀溫度，一邊畫「加熱時間—溫度」圖。右下角是水分子的示意。`,
+   `<b>加熱</b>：按「加熱」，同時看溫度計、燒杯裡的樣子、水分子，以及圖上的線怎麼走。`,
+   `<b>想一想</b>：這段時間裡，水一直在吸收熱量。圖上的溫度是不是一直在上升？有沒有哪幾段不是？`,
+   `<b>結論</b>：吸收熱量，溫度<b>不一定</b>上升。<b>b 熔化</b>、<b>d 沸騰</b>時持續吸熱，溫度卻不變（<b>熔點 0℃</b>、<b>沸點 100℃</b>），熱量用在改變狀態；a、c、e 吸熱，溫度才上升。`,
+   `<b>反過來冷卻</b>：放出熱量。水蒸氣在 100℃ 凝結（<b>凝結點＝沸點</b>），水在 0℃ 凝固（<b>凝固點＝熔點</b>），這兩段溫度也維持不變。`][n]);
+}
+const gx=t=>930+t/TMAX*610, gy=T=>780-(T+20)/150*660;
+function renderD(now){
+  const n=step.D,{sf,gf,k,u}=fracD(),T=tempAt(D.t); let s='';
+  // 溫度與狀態
+  s+=tx(220,150,'T = '+T.toFixed(1)+' ℃',{s:56,w:700,a:'middle',c:'#c2410c'});
+  const nm={a:'固態冰',b:'固態冰＋液態水',c:'液態水',d:'液態水＋水蒸氣',e:'水蒸氣'}[k];
+  s+=tx(220,215,nm,{s:34,w:700,a:'middle',c:'#334155'});
+  // 燒杯
+  const hW=k==='b'?190*u:(k==='c'?190:(k==='d'?190*(1-u):0));
+  if(hW>0)s+=`<rect x="84" y="${750-hW}" width="272" height="${hW}" fill="#7dd3fc" fill-opacity=".6"/>`;
+  const sc=k==='a'?1:(k==='b'?1-u:0);
+  if(sc>0.02){const sz=78*sc;for(const [cx,by] of [[150,750],[235,750],[192,750-sz]])s+=`<rect x="${cx-sz/2}" y="${by-sz}" width="${sz}" height="${sz}" fill="#e0f2fe" stroke="#38bdf8" stroke-width="3"/>`;}
+  s+=`<path d="M80 330 L80 750 Q80 762 92 762 L348 762 Q360 762 360 750 L360 330" fill="none" stroke="#475569" stroke-width="6"/>`;
+  if(k==='d'&&hW>25)for(let i=0;i<9;i++){const yy=750-((now/11+i*53)%hW);s+=`<circle cx="${110+((i*37)%230)}" cy="${yy}" r="${7+(i%3)*3}" fill="#fff" fill-opacity=".85" stroke="#7dd3fc" stroke-width="2"/>`;}
+  if(gf>0||T>=85){for(let i=0;i<5;i++){const x=120+i*50+Math.sin(now/300+i)*8;s+=`<path d="M${x} 320 q 14 -22 0 -44 q -14 -22 0 -44" fill="none" stroke="#94a3b8" stroke-width="5" stroke-linecap="round" opacity="${gf>0?.75:.3}"/>`;}}
+  s+=`<rect x="150" y="795" width="140" height="56" rx="8" fill="#cbd5e1" stroke="#64748b" stroke-width="3"/>`;
+  if(D.dir>0)s+=`<path d="M220 792 C195 768 212 752 220 734 C228 752 245 768 220 792 Z" fill="#f97316"><animate attributeName="opacity" values="1;.6;1" dur=".25s" repeatCount="indefinite"/></path>`;
+  // 水分子
+  s+=tx(630,308,'水分子（示意）',{s:28,a:'middle',c:'#475569',w:700});
+  s+=`<g transform="translate(450,330)"><rect x="0" y="0" width="${PW}" height="${PH}" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="3"/>`;
+  for(const p of D.P)s+=`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="12" fill="#60a5fa" stroke="#1d4ed8" stroke-width="2.5"/>`;
+  s+=`</g>`;
+  // 圖
+  s+=`<line x1="930" y1="100" x2="930" y2="780" stroke="#475569" stroke-width="4"/><line x1="930" y1="780" x2="1560" y2="780" stroke="#475569" stroke-width="4"/>`;
+  s+=tx(930,76,'溫度（℃）',{s:26,w:700,c:'#475569',a:'middle'})+tx(1560,818,'加熱時間 →',{s:26,a:'end',c:'#64748b'});
+  for(const Tt of [0,100]){s+=`<line x1="920" y1="${gy(Tt)}" x2="1560" y2="${gy(Tt)}" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="8 6"/>`+tx(912,gy(Tt)+9,Tt,{s:28,a:'end',c:'#475569',w:700});}
+  const full=n>=2;
+  for(const sg of SEG){
+    const t1=full?sg[2]:Math.min(sg[2],D.t); if(t1<=sg[1])continue;
+    const T1=sg[3]+(sg[4]-sg[3])*(t1-sg[1])/(sg[2]-sg[1]);
+    s+=`<line x1="${gx(sg[1])}" y1="${gy(sg[3])}" x2="${gx(t1)}" y2="${gy(T1)}" stroke="${SEGC[sg[0]]}" stroke-width="7" stroke-linecap="round"/>`;
+  }
+  s+=`<circle cx="${gx(D.t)}" cy="${gy(T)}" r="13" fill="#fff" stroke="#1f2937" stroke-width="5"/>`;
+  if(n>=3){
+    const nms=n===3?{b:'熔點 0℃',d:'沸點 100℃'}:{b:'凝固點 0℃',d:'凝結點 100℃'};
+    const st={a:'固態',b:'固液共存',c:'液態',d:'液氣共存',e:'氣態'};
+    for(const sg of SEG){
+      const xm=(gx(sg[1])+gx(sg[2]))/2,ym=(gy(sg[3])+gy(sg[4]))/2;
+      const off=sg[0]==='c'?[-44,-8]:(sg[0]==='a'?[0,-60]:(sg[0]==='e'?[-34,-18]:[0,-40]));
+      s+=`<circle cx="${xm+off[0]}" cy="${ym+off[1]-4}" r="22" fill="#fff" stroke="${SEGC[sg[0]]}" stroke-width="4"/>`+tx(xm+off[0],ym+off[1]+6,sg[0],{s:28,w:700,a:'middle',c:SEGC[sg[0]]});
+      s+=tx(sg[0]==='e'?1560:(sg[0]==='a'?932:xm),866,st[sg[0]],{s:24,a:sg[0]==='e'?'end':(sg[0]==='a'?'start':'middle'),w:700,c:'#334155'});
+    }
+    s+=tx(gx(5.5)+16,gy(0)+46,nms.b,{s:30,w:700,c:'#7c3aed'});
+    s+=tx((gx(11.5)+gx(17.5))/2,gy(100)-112,nms.d,{s:30,w:700,a:'middle',c:'#7c3aed'});
+    s+=tx(1000,150,n===3?'吸收熱量 →':'← 放出熱量',{s:34,w:700,c:n===3?'#dc2626':'#0284c7'});
+  }
+  $('#svg').innerHTML=s;
+}
+
+/* ================= ⑤ 課堂練習 30 題 ================= */
+function figCurve(){
+  const px=t=>60+t/TMAX*440,py=T=>250-(T+20)/145*220; let s='<svg class="qfig" viewBox="0 -8 540 300" xmlns="http://www.w3.org/2000/svg">';
+  s+=`<line x1="60" y1="20" x2="60" y2="262" stroke="#475569" stroke-width="3"/><line x1="60" y1="262" x2="520" y2="262" stroke="#475569" stroke-width="3"/>`;
+  for(const T of [0,100])s+=`<line x1="52" y1="${py(T)}" x2="520" y2="${py(T)}" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6 5"/><text x="46" y="${py(T)+7}" font-size="20" text-anchor="end" fill="#475569" font-weight="700">${T}</text>`;
+  s+=`<text x="60" y="14" font-size="18" text-anchor="middle" fill="#475569">溫度（℃）</text><text x="520" y="285" font-size="18" text-anchor="end" fill="#64748b">加熱時間 →</text>`;
+  for(const g of SEG){
+    s+=`<line x1="${px(g[1])}" y1="${py(g[3])}" x2="${px(g[2])}" y2="${py(g[4])}" stroke="${SEGC[g[0]]}" stroke-width="6" stroke-linecap="round"/>`;
+    const xm=(px(g[1])+px(g[2]))/2,ym=(py(g[3])+py(g[4]))/2,o=g[0]==='c'?[-26,-4]:(g[0]==='a'?[-14,-26]:[0,-28]);
+    s+=`<circle cx="${xm+o[0]}" cy="${ym+o[1]}" r="15" fill="#fff" stroke="${SEGC[g[0]]}" stroke-width="3"/><text x="${xm+o[0]}" y="${ym+o[1]+7}" font-size="20" text-anchor="middle" fill="${SEGC[g[0]]}" font-weight="700">${g[0]}</text>`;
+  }
+  return s+'</svg>';
+}
+const BK='改寫自課本';
+const Q0=[
+ {src:BK+'檢核試題',q:'下列哪一種情形「不是」利用熱脹冷縮的原理？',o:['用酒精溫度計量水溫','把飲料放進冰水裡冰鎮','凹陷的乒乓球泡熱水後恢復圓形','橋面的接縫處留一道伸縮縫'],a:1,e:'冰鎮飲料是熱量從飲料流向冰水，靠的是熱的傳遞，不是體積脹縮。其他三項都是利用物質受熱膨脹、受冷收縮。'},
+ {src:'自擬',q:'大部分物質在溫度升高時，體積會怎麼變？',o:['變大','變小','不變','先變小再變大'],a:0,e:'大部分物質有熱脹冷縮的性質：受熱體積變大，受冷體積變小。'},
+ {src:'自擬',q:'物質受熱膨脹時，內部的粒子有什麼變化？',o:['粒子本身變大','粒子的數目變多','粒子間的距離變大，粒子本身大小不變','粒子變重'],a:2,e:'熱脹冷縮是粒子之間的距離改變，粒子本身的大小不變。'},
+ {src:'自擬',q:'相同質量的物質升高相同溫度，哪一種狀態體積變化最明顯？',o:['固態','液態','氣態','三者一樣'],a:2,e:'氣體的脹縮最明顯，其次是液體，固體最小。'},
+ {src:'自擬',q:'固體、液體、氣體受熱時，體積改變程度由大到小的順序是？',o:['固體 ＞ 液體 ＞ 氣體','氣體 ＞ 液體 ＞ 固體','液體 ＞ 氣體 ＞ 固體','氣體 ＞ 固體 ＞ 液體'],a:1,e:'由大到小是：氣體、液體、固體。'},
+ {src:'自擬',q:'鐵軌接合處要預留小縫隙，主要原因是？',o:['方便更換鐵軌','天氣熱時鐵軌會受熱膨脹，需要空間','讓雨水流走','讓火車行駛時比較安靜'],a:1,e:'鐵軌受熱會膨脹，預留空隙才不會互相擠壓變形。'},
+ {src:'自擬',q:'橋面中間留有一道「伸縮縫」，主要是為了避免什麼情形？',o:['橋面被雨水沖走','橋面因熱脹冷縮互相擠壓而損壞','車子行駛時打滑','橋面顏色變深'],a:1,e:'氣溫變化使橋面伸長或縮短，伸縮縫提供變化的空間。'},
+ {src:'自擬',q:'把酒精溫度計放進熱水，管內酒精柱上升，主要是因為？',o:['酒精受熱，體積膨脹','酒精的粒子變大了','玻璃管變短了','酒精變重了'],a:0,e:'酒精受熱體積膨脹，沿著細管上升，這就是溫度計的原理。'},
+ {src:'自擬',q:'把鼓鼓的氣球放進冰水裡，過一會兒氣球會怎麼樣？',o:['變小，因為球內空氣遇冷收縮','變大','大小不變','一定會爆開'],a:0,e:'氣體受冷體積縮小，所以氣球會變小。'},
+ {src:'自擬',q:'1 公克的純水，在哪個溫度時體積最小？',o:['0℃','4℃','10℃','100℃'],a:1,e:'純水在 4℃ 時體積最小。'},
+ {src:'自擬',q:'純水在哪個溫度時密度最大？',o:['4℃','0℃','25℃','100℃'],a:0,e:'4℃ 時體積最小，同樣是 1 公克，密度就最大。'},
+ {src:'自擬',q:'液態水由 4℃ 降到 0℃（還沒結冰）的過程，體積會？',o:['變小','變大','不變','先變小再變大'],a:1,e:'水在低於 4℃ 時，體積反而隨溫度下降而變大，這是熱脹冷縮的例外。'},
+ {src:'自擬',q:'液態水由 16℃ 降到 4℃ 的過程，體積會？',o:['變大','變小','不變','先變大再變小'],a:1,e:'4℃ 以上，水和大多數物質一樣，溫度下降，體積變小。'},
+ {src:'自擬',q:'關於水在 0℃～4℃ 之間的體積變化，下列敘述何者正確？',o:['溫度愈低，體積愈小，符合大多數物質','溫度愈低，體積愈大，和大多數物質相反','溫度改變，體積也不會改變','溫度愈高，體積愈大'],a:1,e:'0～4℃ 之間，溫度愈低體積愈大；溫度升高，體積反而變小。'},
+ {src:BK+'「想想看」',q:'相同體積的水，分別倒進兩種不同形狀的製冰盒，結冰後兩種冰塊無法互相裝進對方的盒子。最合理的解釋是？',o:['水結成冰是固態，固態有自己固定的形狀','冰塊的溫度太低了','製冰盒受熱膨脹','冰的密度比水大'],a:0,e:'固態有固定形狀，所以形狀不同的冰塊不能裝進彼此的盒子。'},
+ {src:BK+'檢核試題',q:'水與熱量的關係，下列哪一項敘述是對的？',o:['液態水吸收熱量後，可以變成水蒸氣','液態水吸熱後變成冰','水蒸氣吸熱後變成液態水','冰放熱後變成液態水'],a:0,e:'液態水吸熱汽化成水蒸氣。水蒸氣要放熱才變液態水；冰要吸熱才變液態水；液態水要放熱才變成冰。'},
+ {src:'自擬',q:'下列哪一組狀態變化，物質都需要「吸收」熱量？',o:['熔化、凝固','熔化、汽化','汽化、凝結','凝結、凝固'],a:1,e:'熔化（固→液）、汽化（液→氣）吸熱；凝固、凝結放熱。'},
+ {src:'自擬',q:'水蒸氣在冰冷的玻璃杯外壁變成小水珠，這個變化是？',o:['凝結，放出熱量','凝結，吸收熱量','汽化，放出熱量','汽化，吸收熱量'],a:0,e:'氣態變液態叫凝結，會放出熱量。'},
+ {src:'自擬',q:'冰塊放在室溫下慢慢變成水，這個過程是？',o:['熔化，吸收熱量','熔化，放出熱量','凝固，吸收熱量','凝固，放出熱量'],a:0,e:'固態變液態是熔化，要吸收熱量（從周圍空氣吸熱）。'},
+ {src:'自擬',q:'固態直接變成氣態，這種變化叫什麼？',o:['凝華','熔化','昇華','汽化'],a:2,e:'固態直接變氣態是昇華，需要吸熱。'},
+ {src:'自擬',q:'氣態直接變成固態叫什麼？吸熱還是放熱？',o:['凝華，放熱','凝華，吸熱','昇華，放熱','昇華，吸熱'],a:0,e:'氣態直接變固態是凝華，會放出熱量。'},
+ {src:'自擬',q:'常壓下，冰塊正在熔化（冰與水共存）時持續加熱，溫度會？',o:['持續上升','維持在 0℃ 不變','持續下降','先下降再上升'],a:1,e:'熔化過程中持續吸熱，但溫度維持在熔點 0℃ 不變。'},
+ {src:BK+'例題',q:'下列關於水的三態變化，哪一項說法是對的？',o:['水全部變成水蒸氣以後，繼續加熱，溫度仍然不會改變','水結成冰時，會一直放出熱量，溫度卻保持不變','水結成冰時的溫度，叫做沸點','水開始大量汽化時的溫度，叫做熔點'],a:1,e:'結冰（凝固）時持續放熱，溫度維持在凝固點。水蒸氣再加熱，溫度會繼續上升；結冰的溫度叫凝固點；大量汽化的溫度叫沸點。'},
+ {src:'自擬',q:'常壓下，純水的凝固點是幾℃？',o:['−4℃','0℃','4℃','100℃'],a:1,e:'同一種物質的熔點和凝固點是同一個溫度。水的熔點是 0℃，所以凝固點也是 0℃。'},
+ {src:'自擬',q:'常壓下，水蒸氣開始凝結成水的溫度（凝結點）是？',o:['0℃','4℃','50℃','100℃'],a:3,e:'同一種物質的沸點和凝結點是同一個溫度。水的沸點是 100℃，凝結點也是 100℃。'},
+ {src:BK+'探究提問',q:'有人說：「只要水在吸熱，溫度就一定會升高」。這個說法正確嗎？',o:['對，吸熱溫度一定上升','不對，熔化或沸騰時吸熱，溫度維持不變','不對，吸熱溫度一定下降','不對，水吸熱時溫度完全不會改變'],a:1,e:'吸收的熱量可能用來讓冰熔化或水沸騰，這時溫度維持不變。'},
+ {src:'自擬（看圖）',fig:1,q:'圖是水的加熱曲線。b 段發生什麼事？',o:['固態冰升溫','冰正在熔化，固態與液態共存','液態水升溫','水正在沸騰'],a:1,e:'b 段溫度維持在 0℃（熔點），冰與水共存，正在熔化。'},
+ {src:'自擬（看圖）',fig:1,q:'圖中 d 段的溫度和水的狀態是？',o:['0℃，固液共存','100℃，液態與氣態共存','100℃，只有水蒸氣','0℃，只有液態水'],a:1,e:'d 段溫度維持在 100℃（沸點），水正在沸騰，液態與氣態共存。'},
+ {src:'自擬（看圖）',fig:1,q:'圖中 c 段，水吸收熱量時的情形是？',o:['溫度上升，仍是液態水','溫度不變，正在熔化','溫度不變，正在沸騰','溫度上升，已經全部變成水蒸氣'],a:0,e:'c 段是熔化完成後的液態水，吸熱使溫度上升。'},
+ {src:'自擬（看圖）',fig:1,q:'圖中哪兩段，水雖然持續吸熱，溫度卻沒有上升？',o:['a 和 c','b 和 d','c 和 e','a 和 e'],a:1,e:'b（熔化）和 d（沸騰）兩段，吸收的熱量用來改變狀態，溫度維持不變。'}];
+// 固定隨機打亂選項（讓答案不集中在某個選項）
+const Q=Q0.map((q,qi)=>{
+  let seed=qi*7919+13;const r=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const idx=q.o.map((_,i)=>i);for(let i=idx.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]];}
+  return {...q,o:idx.map(i=>q.o[i]),a:idx.indexOf(q.a)};
+});
+const NQ=Q.length, qa=Array(NQ).fill(null); let qi=0;
+function renderQ(){
+  const q=Q[qi],ans=qa[qi],L='ABCD';
+  $('#quiz').innerHTML=`<div class="qhead"><b>第 ${qi+1} / ${NQ} 題</b><span class="tag ${q.src.includes('課本')?'book':''}">${q.src}</span>
+   <span class="qdots">${Q.map((_,i)=>`<i data-i="${i}" class="${i===qi?'cur':''} ${qa[i]==null?'':(qa[i]===Q[i].a?'ok':'no')}"></i>`).join('')}</span></div>
+   <div class="qrow"><div class="qtext">${q.q}</div>${q.fig?figCurve():''}</div>
+   <div class="opts">${q.o.map((t,i)=>`<button class="opt ${ans!=null?(i===q.a?'right':(i===ans?'wrong':'')):''}" data-o="${i}"><b>${L[i]}</b>${t}</button>`).join('')}</div>
+   <div class="expl ${ans!=null?'on':''}"><b>答案：${L[q.a]}</b>　${q.e}</div>
+   <div class="qnav"><button class="btn" data-a="prev" ${qi===0?'disabled':''}>上一題</button><button class="btn primary" data-a="next" ${qi===NQ-1?'disabled':''}>下一題</button>
+   <button class="btn" data-a="reset">重新作答</button>
+   <span class="qscore">已作答 ${qa.filter(x=>x!=null).length}/${NQ}　答對 ${qa.filter((x,i)=>x===Q[i].a).length}</span></div>`;
+}
+$('#quiz').onclick=e=>{
+  const d=e.target.closest('.qdots i'); if(d){qi=+d.dataset.i;return renderQ();}
+  const o=e.target.closest('.opt'); if(o)return choose(+o.dataset.o);
+  const a=e.target.closest('[data-a]'); if(!a)return;
+  if(a.dataset.a==='prev')qi=Math.max(0,qi-1);
+  if(a.dataset.a==='next')qi=Math.min(NQ-1,qi+1);
+  if(a.dataset.a==='reset'){qa.fill(null);qi=0;}
+  renderQ();
+};
+function choose(i){
+  if(qa[qi]!=null)return; qa[qi]=i;
+  if(Q.filter((q,k)=>q.src.includes('檢核試題')&&qa[k]!=null).length>=2)tick('e1');
+  renderQ();
+}
+
+/* ================= 動畫迴圈、鍵盤 ================= */
+function loop(now){
+  const dt=Math.min(0.05,(now-D.last)/1000);D.last=now;
+  if(tab==='A'&&step.A===0)renderA();
+  if(tab==='B'&&B.anim){
+    const u=Math.min(1,(now-B.anim.t0)/B.anim.dur),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
+    setB(B.anim.from+(B.anim.to-B.anim.from)*e); if(u>=1)B.anim=null; renderB();
+  }
+  if(tab==='D'){
+    if(D.dir!==0){
+      D.t+=D.dir*dt*TMAX/24;
+      if(D.t>=TMAX){D.t=TMAX;D.dir=0;updBtn();} if(D.t<=0){D.t=0;D.dir=0;updBtn();}
+      const sl=$('#dSl'); if(sl)sl.value=D.t.toFixed(2);
+    }
+    stepP(dt,now); renderD(now);
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT')return;
+  if(tab==='E'){
+    if(e.key==='ArrowRight'){qi=Math.min(NQ-1,qi+1);renderQ();}
+    if(e.key==='ArrowLeft'){qi=Math.max(0,qi-1);renderQ();}
+    if(['1','2','3','4'].includes(e.key))choose(+e.key-1);
+    return;
+  }
+  if(e.key==='ArrowRight')go(step[tab]+1);
+  if(e.key==='ArrowLeft')go(step[tab]-1);
+});
+renderCk(); setTab('A');
+</script>
+</body>
+</html>

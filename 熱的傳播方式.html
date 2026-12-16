@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>理化 5-5 熱的傳播方式</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap">
+<style>
+:root{--bg:#f6f2ee;--surface:#fff;--fg:#2a1d17;--muted:#6d5d55;--line:#e4d9d1;--accent:#c2410c;--accent-soft:#fdebdf;--cool:#1c6fb8;--good:#15803d;--bad:#c92a2a;
+  --display:"Noto Serif TC","Songti TC",serif;--body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{font-size:clamp(15px,1.02vw,21px)}
+body{margin:0;height:100vh;background:var(--bg);color:var(--fg);font-family:var(--body);line-height:1.6;overflow:hidden}
+.wrap{height:100%;max-width:1700px;margin:0 auto;padding:.55rem 1rem .7rem;display:flex;flex-direction:column;gap:.5rem}
+header{flex:none;display:flex;align-items:baseline;gap:.8rem}
+.unit{font-family:var(--display);font-weight:900;font-size:1.9rem;color:var(--accent);line-height:1}
+h1{font-family:var(--display);font-weight:900;font-size:1.7rem;margin:0;line-height:1.2}
+.sub{color:var(--muted);font-size:1.05rem}
+header .sp{flex:1}
+.home{color:var(--accent);font-weight:700;text-decoration:none;white-space:nowrap}
+.ckbtn{font:inherit;font-size:1rem;font-weight:700;padding:.3rem .9rem;border:2px solid var(--good);background:var(--surface);color:var(--good);border-radius:10px;cursor:pointer;white-space:nowrap}
+.ckbtn.on{background:var(--good);color:#fff}
+.ckbtn.pulse{animation:pulse .7s}
+@keyframes pulse{50%{transform:scale(1.12);box-shadow:0 0 0 .5rem rgba(21,128,61,.25)}}
+nav.tabs{flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+nav.tabs button{font:inherit;font-size:1.1rem;font-weight:700;padding:.35rem .5rem;border-radius:10px;border:2px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;line-height:1.3}
+nav.tabs button small{display:block;font-weight:400;font-size:.8rem;color:var(--muted)}
+nav.tabs button[aria-selected="true"]{border-color:var(--accent);background:var(--accent);color:#fff}
+nav.tabs button[aria-selected="true"] small{color:#ffe9dc}
+.stepbar{flex:none;display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
+.stepbar .chip{font:inherit;font-size:1rem;border:2px solid var(--line);background:var(--surface);border-radius:999px;padding:.15rem .8rem;cursor:pointer;color:var(--muted);white-space:nowrap}
+.stepbar .chip b{margin-right:.3rem}
+.stepbar .chip.past{border-color:var(--good);color:var(--good)}
+.stepbar .chip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:700}
+.stepbar .sp{flex:1}
+.btn{font:inherit;font-size:1.05rem;border:2px solid var(--line);background:var(--surface);color:var(--fg);border-radius:10px;padding:.3rem .9rem;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.btn.sel{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:700}
+.btn:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.stagebox{flex:1;min-height:0;position:relative;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+svg.stage{width:100%;height:100%;display:block;user-select:none}
+.ctrl{flex:none;display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;font-size:1.05rem}
+.ctrl:empty{display:none}
+.ctrl .lbl{color:var(--muted)}
+.ctrl input[type=range]{width:min(24rem,40vw);accent-color:var(--accent)}
+.cap{flex:none;background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:12px;padding:.4rem .9rem;font-size:1.2rem;min-height:3.4rem;display:flex;align-items:center}
+.cap b{color:var(--accent)}
+.cap .sup{display:inline-block;background:#ede9fe;color:#6d28d9;border-radius:6px;padding:0 .4rem;margin-right:.4rem;font-size:.95rem;font-weight:700}
+.drawer{position:fixed;top:3.2rem;right:1rem;width:min(28rem,92vw);max-height:calc(100vh - 4rem);overflow:auto;background:var(--surface);border:2px solid var(--good);border-radius:12px;box-shadow:0 .6rem 2rem rgba(0,0,0,.22);padding:.8rem 1rem;z-index:20;display:none}
+.drawer.on{display:block}
+.drawer h2{margin:0 0 .5rem;font-family:var(--display);font-size:1.3rem;color:var(--good)}
+.drawer label{display:flex;gap:.55rem;align-items:flex-start;padding:.3rem 0;font-size:1.05rem;border-bottom:1px dashed var(--line);cursor:pointer}
+.drawer input{width:1.2rem;height:1.2rem;margin-top:.25rem;accent-color:var(--good);flex:none}
+.drawer .pg{color:var(--muted);font-size:.85rem;white-space:nowrap}
+.quiz{position:absolute;inset:0;display:none;flex-direction:column;padding:1rem 1.6rem;overflow:auto;background:var(--surface)}
+.quiz.on{display:flex}
+.qhead{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .8rem;font-size:1.1rem;color:var(--muted)}
+.qhead .tag{padding:.1rem .6rem;border-radius:999px;background:var(--bg);font-size:.9rem;white-space:nowrap}
+.qhead .tag.book{background:#e6f4ea;color:var(--good)}
+.qhead .tag.sup{background:#ede9fe;color:#6d28d9}
+.qdots{display:flex;flex-wrap:wrap;gap:.22rem;width:100%;order:3}
+.qdots i{width:1rem;height:1rem;border-radius:50%;border:2px solid var(--line);cursor:pointer;display:block}
+.qdots i.cur{border-color:var(--accent);box-shadow:0 0 0 3px rgba(194,65,12,.25)}
+.qdots i.ok{background:var(--good);border-color:var(--good)}
+.qdots i.no{background:var(--bad);border-color:var(--bad)}
+.qtext{font-size:1.85rem;font-weight:700;margin:1rem 0;line-height:1.55}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+.opt{font:inherit;font-size:1.5rem;text-align:left;padding:.7rem 1rem;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);cursor:pointer}
+.opt:hover{border-color:var(--accent)}
+.opt b{margin-right:.6rem;color:var(--accent)}
+.opt.right{border-color:var(--good);background:#e6f4ea}
+.opt.wrong{border-color:var(--bad);background:#fdecec}
+.expl{margin-top:.8rem;font-size:1.3rem;padding:.6rem 1rem;border-left:6px solid var(--good);background:#f1f8f3;border-radius:.4rem;display:none}
+.expl.on{display:block}
+.qnav{margin-top:auto;padding-top:.8rem;display:flex;gap:.6rem;align-items:center}
+.qscore{margin-left:auto;font-size:1.2rem;font-weight:700}
+@media (max-width:980px){body{height:auto;overflow:auto}.wrap{height:auto}nav.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.stagebox{height:70vw;min-height:20rem;flex:none}.opts{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <span class="unit">第 5 章</span><h1>溫度與熱</h1><span class="sub">5-5 熱的傳播方式</span>
+  <span class="sp"></span>
+  <button class="ckbtn" id="ckbtn">這節課你要會 0/7</button>
+  <a class="home" href="index.html">← 回首頁</a>
+</header>
+<nav class="tabs" id="tabs" role="tablist"></nav>
+<nav class="stepbar" id="bar"></nav>
+<div class="stagebox">
+  <svg class="stage" id="svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet"></svg>
+  <div class="quiz" id="quiz"></div>
+</div>
+<div class="ctrl" id="ctrl"></div>
+<div class="cap" id="cap"></div>
+</div>
+<aside class="drawer" id="drawer"><h2>這節課你要會</h2><div id="cklist"></div></aside>
+
+<script>
+const $=s=>document.querySelector(s);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const tx=(x,y,s,o={})=>`<text x="${x}" y="${y}" font-size="${o.s||30}" fill="${o.c||'#1f2937'}" font-weight="${o.w||400}" text-anchor="${o.a||'start'}"${o.op!=null?` opacity="${o.op}"`:''}>${s}</text>`;
+const SUP=`<span class="sup">補充</span>`;
+
+/* ================= 檢核表（點按鈕才出現） ================= */
+const CK=[
+ ['k1','熱的傳播方式有三種：傳導、對流、輻射','Bb-IV-4 p.143'],
+ ['k2','做完（看完）探討活動 5-3 的三個實驗','探討活動 p.143'],
+ ['k3','傳導靠接觸傳熱；多數金屬是熱的良導體（銀最好、銅次之），塑膠、木頭、不流動的空氣不易導熱','p.144'],
+ ['k4','對流：液體或氣體受熱時體積變大、密度變小就往上升，較冷的下沉，物質流動把熱帶走','p.145'],
+ ['k5','說得出冷氣裝高處、暖氣放低處的理由','p.145'],
+ ['k6','輻射不需要介質；顏色深、表面粗糙的物體容易吸收也容易放出輻射','p.146'],
+ ['k7','能判斷生活現象主要是哪一種熱的傳播方式','例題 5-4 p.147']];
+const ck=new Set();
+function renderCk(){
+  $('#cklist').innerHTML=CK.map(([k,t,p])=>`<label><input type="checkbox" data-k="${k}" ${ck.has(k)?'checked':''}><span>${t} <span class="pg">${p}</span></span></label>`).join('');
+  $('#ckbtn').textContent=`這節課你要會 ${ck.size}/${CK.length}`;
+}
+function tick(k){ if(ck.has(k))return; ck.add(k); renderCk(); const b=$('#ckbtn'); b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse'); }
+$('#cklist').addEventListener('change',e=>{const k=e.target.dataset.k; if(!k)return; e.target.checked?ck.add(k):ck.delete(k); renderCk();});
+$('#ckbtn').onclick=()=>{const d=$('#drawer'); d.classList.toggle('on'); $('#ckbtn').classList.toggle('on',d.classList.contains('on'));};
+const EX=new Set(); function exDone(k){EX.add(k); if(EX.size>=3)tick('k2');}
+
+/* ================= 分頁與步驟 ================= */
+const TABS={
+ A:{n:'熱傳導',s:'p.143–144',steps:['直接燙白布','包住錢幣','打開摸錢幣','良導體與不良導體','火鍋湯匙','生活應用']},
+ B:{n:'熱對流',s:'p.143・p.145',steps:['裝置','想一想','加熱觀察','為什麼：底部加熱','為什麼：上方加熱','冷氣與暖氣','海陸風（補充）']},
+ C:{n:'熱輻射',s:'p.143・p.146',steps:['裝置','加熱 3 分鐘','為什麼','想一想：換成冰塊','揭曉','生活應用']},
+ D:{n:'比較與應用',s:'p.147・補充',steps:['三種方式比一比','保溫瓶①傳導','保溫瓶②對流','保溫瓶③輻射','棉被與羽絨衣']},
+ E:{n:'課堂練習',s:'30 題'}};
+let tab='A'; const step={A:0,B:0,C:0,D:0};
+$('#tabs').innerHTML=Object.keys(TABS).map(k=>`<button role="tab" data-t="${k}" aria-selected="false">${TABS[k].n}<small>${TABS[k].s}</small></button>`).join('');
+$('#tabs').onclick=e=>{const b=e.target.closest('button[data-t]'); if(b)setTab(b.dataset.t);};
+function setTab(t){
+  tab=t;
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
+  const isE=t==='E'; $('#quiz').classList.toggle('on',isE); $('#svg').style.visibility=isE?'hidden':'visible';
+  $('#bar').hidden=isE; $('#ctrl').hidden=isE; $('#cap').hidden=isE;
+  if(isE){renderQ();return;}
+  go(step[t]);
+}
+function renderBar(){
+  const S=TABS[tab].steps,n=step[tab];
+  $('#bar').innerHTML=S.map((s,i)=>`<button class="chip ${i<n?'past':''} ${i===n?'on':''}" data-i="${i}"><b>${i+1}</b>${s}</button>`).join('')+
+   `<span class="sp"></span><button class="btn" id="bPrev" ${n===0?'disabled':''}>上一步</button><button class="btn primary" id="bNext" ${n===S.length-1?'disabled':''}>下一步</button>`;
+}
+$('#bar').onclick=e=>{
+  const c=e.target.closest('.chip'); if(c)return go(+c.dataset.i);
+  if(e.target.id==='bPrev')go(step[tab]-1); if(e.target.id==='bNext')go(step[tab]+1);
+};
+function go(n){
+  const S=TABS[tab].steps; n=Math.max(0,Math.min(S.length-1,n)); step[tab]=n;
+  renderBar(); ({A:enterA,B:enterB,C:enterC,D:enterD})[tab](n);
+}
+function setCap(h){$('#cap').innerHTML='<span>'+h+'</span>'}
+function setCtrl(h){$('#ctrl').innerHTML=h}
+
+/* ---------- 共用：播放控制 ---------- */
+const PL={p:0,play:false,dur:0,lab:'',cap0:null,cap1:null,onEnd:null,ended:false,cur:null};
+function setPlay(dur,lab,cap0,cap1,onEnd,extra=''){
+  Object.assign(PL,{p:0,play:false,dur,lab,cap0,cap1:cap1||cap0,onEnd,ended:false,cur:null});
+  setCtrl((dur?`<button class="btn primary" data-act="play">▶ ${lab}</button><button class="btn" data-act="reset">↺ 重來</button>`:'')+extra);
+  if(cap0){setCap(cap0);PL.cur=cap0;}
+}
+function updP(){const b=document.querySelector('[data-act="play"]'); if(b)b.textContent=PL.play?'⏸ 暫停':(PL.p>=1?'▶ 再來一次':'▶ '+PL.lab);}
+$('#ctrl').addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]'); if(!b)return; const a=b.dataset.act;
+  if(a==='play'){ if(PL.p>=1){PL.p=0;} PL.play=!PL.play; updP(); }
+  else if(a==='reset'){ PL.p=0;PL.play=false; updP(); }
+  else if(ACT[a]) ACT[a](b);
+});
+const ACT={};
+
+/* ---------- 共用繪圖 ---------- */
+function mix(S,u){u=clamp(u,0,1);for(let i=1;i<S.length;i++)if(u<=S[i][0]+1e-9){const a=S[i-1],b=S[i],k=(u-a[0])/((b[0]-a[0])||1);return `rgb(${a[1].map((v,j)=>Math.round(v+(b[1][j]-v)*k)).join(',')})`;}return `rgb(${S[S.length-1][1].join(',')})`;}
+const hc=u=>mix([[0,[203,213,225]],[.3,[253,224,71]],[.65,[249,115,22]],[1,[220,38,38]]],u);   // 固體受熱
+const wc=T=>mix([[0,[147,197,253]],[.2,[191,219,254]],[.55,[254,215,170]],[1,[248,113,113]]],(T-10)/90); // 水溫 10–100℃
+function arrow(x1,y1,x2,y2,c,w=6,op=1){
+  const a=Math.atan2(y2-y1,x2-x1),h=w*3.2,bx=x2-h*Math.cos(a),by=y2-h*Math.sin(a),sx=h*.55*Math.sin(a),sy=h*.55*Math.cos(a);
+  return `<g opacity="${op}"><line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/><polygon points="${x2},${y2} ${bx+sx},${by-sy} ${bx-sx},${by+sy}" fill="${c}"/></g>`;
+}
+function wavy(x1,y1,x2,y2,c,ph,w=4,op=1){
+  const L=Math.hypot(x2-x1,y2-y1),a=Math.atan2(y2-y1,x2-x1),ux=Math.cos(a),uy=Math.sin(a),Le=L-16;let d='';
+  for(let i=0;i<=48;i++){const t=i/48*Le,env=Math.min(1,t/24,(Le-t)/24+.2),o=9*env*Math.sin(t/32*2*Math.PI-ph);d+=(i?'L':'M')+(x1+ux*t-uy*o).toFixed(1)+' '+(y1+uy*t+ux*o).toFixed(1);}
+  const bx=x1+ux*Le,by=y1+uy*Le,h=16,sx=h*.6*uy,sy=h*.6*ux;
+  return `<g opacity="${op}"><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/><polygon points="${x2},${y2} ${bx+sx},${by-sy} ${bx-sx},${by+sy}" fill="${c}"/></g>`;
+}
+function flame(x,y,h,now,lean=0){
+  const k=1+.06*Math.sin(now/90)+.04*Math.sin(now/37),H=h*k,tx2=x+lean,w=h*.28;
+  return `<path d="M${x-w} ${y} Q${x-w*1.3+lean*.3} ${y-H*.5} ${tx2} ${y-H} Q${x+w*1.3+lean*.3} ${y-H*.5} ${x+w} ${y} Q${x} ${y+w*.6} ${x-w} ${y}Z" fill="#fb923c" opacity=".92"/>`+
+         `<path d="M${x-w*.5} ${y} Q${x-w*.6+lean*.3} ${y-H*.3} ${x+lean*.6} ${y-H*.6} Q${x+w*.6+lean*.3} ${y-H*.3} ${x+w*.5} ${y}Z" fill="#fde047"/>`;
+}
+function lamp(x,y,now,fh=60,lean=0,on=true,sc=1){ // y = 燈頸頂端
+  const r=56*sc;
+  return `<ellipse cx="${x}" cy="${y+18+r*.75}" rx="${r}" ry="${r*.78}" fill="#e0f2fe" stroke="#64748b" stroke-width="3"/>`+
+   `<path d="M${x-r*.8} ${y+18+r*.95} Q${x} ${y+18+r*1.45} ${x+r*.8} ${y+18+r*.95}Z" fill="#bae6fd" opacity=".8"/>`+
+   `<rect x="${x-13}" y="${y}" width="26" height="22" rx="4" fill="#94a3b8"/><line x1="${x}" y1="${y}" x2="${x}" y2="${y-8}" stroke="#334155" stroke-width="4"/>`+
+   (on?flame(x,y-4,fh,now,lean):'');
+}
+function therm(x,yTop,yB,T,Tmin,Tmax){
+  const lv=yB-18-(yB-18-yTop-10)*clamp((T-Tmin)/(Tmax-Tmin),0,1);
+  return `<rect x="${x-10}" y="${yTop}" width="20" height="${yB-yTop}" rx="10" fill="#fff" stroke="#94a3b8" stroke-width="3"/>`+
+   `<rect x="${x-4}" y="${lv}" width="8" height="${yB-lv}" fill="#dc2626"/><circle cx="${x}" cy="${yB}" r="17" fill="#dc2626" stroke="#94a3b8" stroke-width="3"/>`;
+}
+const card=(x,y,w,h,c='#e2e8f0')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="18" fill="#fff" stroke="${c}" stroke-width="3"/>`;
+const supTag=(x,y)=>`<rect x="${x}" y="${y}" width="96" height="40" rx="8" fill="#ede9fe"/><text x="${x+48}" y="${y+29}" font-size="24" fill="#6d28d9" font-weight="700" text-anchor="middle">補充</text>`;
+
+/* ================= ① 熱傳導 ================= */
+function enterA(n){
+  if(n===0)setPlay(6,'開始燙白布','探討活動 5-3 ①：把點燃的線香<b>直接</b>放在薄白布上，會怎麼樣？按「開始」觀察。','線香很燙，白布很快就被<b>燒出一個洞</b>。',()=>{});
+  if(n===1)setPlay(6,'開始燙白布','換一種做法：用薄白布<b>緊緊包住一枚錢幣</b>，線香放在錢幣上方的白布。這次白布還會破嗎？','白布<b>沒有被燒破</b>，只留下一點焦黃。下一步：打開白布，摸摸錢幣。',()=>exDone('A'));
+  if(n===2){setPlay(0,'','打開白布摸錢幣：<b>錢幣很燙</b>！線香的熱靠接觸傳給錢幣，錢幣很快把熱<b>往四周傳開</b>，白布溫度升不到會燒破的程度。這種靠接觸傳熱的方式叫<b>熱傳導</b>。');PL.p=1;}
+  if(n===3)setPlay(10,'開始加熱','四根材料的左端都貼著熱源，看熱沿著材料傳過去的快慢（快慢為示意）。','金屬傳熱快，是<b>熱的良導體</b>（<b>銀</b>最好，<b>銅</b>次之）；木頭、塑膠傳熱很慢，是<b>熱的不良導體</b>。不流動的空氣也不容易傳熱。',()=>tick('k3'));
+  if(n===4)setPlay(8,'放一段時間','想一想：吃火鍋時，<b>金屬湯匙</b>和<b>木湯匙</b>都在鍋裡放了一段時間，伸手去拿，哪一支會燙手？','金屬導熱快，熱從湯一路傳到握把 → <b>燙手</b>；木頭導熱慢 → 握把不燙。舀湯可以改用<b>木湯匙</b>，或用布包著金屬湯匙再拿。');
+  if(n===5)setPlay(0,'','廚房裡的熱傳導：鍋身用<b>金屬</b>（良導體），食物熱得快；把手用<b>塑膠</b>（不良導體），不燙手；雙層玻璃杯中間的<b>空氣</b>不易導熱，拿著不燙。');
+}
+function clothP(cx,cy,op=1){return `<polygon points="${cx-250},${cy+70} ${cx+190},${cy+70} ${cx+250},${cy-70} ${cx-190},${cy-70}" fill="#fbfbf8" stroke="#cbd5e1" stroke-width="3" opacity="${op}"/>`;}
+function incense(x,y,now,smoke=1){
+  const x0=x+190,y0=y-300; let s=`<line x1="${x0}" y1="${y0}" x2="${x}" y2="${y}" stroke="#8b5e34" stroke-width="9" stroke-linecap="round"/>`;
+  s+=`<circle cx="${x}" cy="${y}" r="26" fill="url(#glow)"/><circle cx="${x}" cy="${y}" r="8" fill="#ef4444"/>`;
+  for(let k=0;k<3;k++){const ph=now/600+k*2.1;let d=`M${x+6} ${y-14}`;for(let i=1;i<=8;i++){const yy=y-14-i*20,xx=x+6+i*4+10*Math.sin(ph+i*.8);d+=` L${xx.toFixed(1)} ${yy}`;}
+    s+=`<path d="${d}" fill="none" stroke="#94a3b8" stroke-width="${3+k}" opacity="${.18*smoke}" stroke-linecap="round"/>`;}
+  return s;
+}
+function panelA(cx,cy,p,now){ // 直接燙
+  let s=clothP(cx,cy);
+  if(p<.45){const q=p/.45;s+=`<ellipse cx="${cx}" cy="${cy}" rx="${14+40*q}" ry="${(14+40*q)*.42}" fill="${mix([[0,[254,243,199]],[1,[161,98,7]]],q)}" opacity="${.3+.6*q}"/>`;}
+  else{const q=(p-.45)/.55;s+=`<ellipse cx="${cx}" cy="${cy}" rx="${60+30*q}" ry="${(60+30*q)*.42}" fill="#78350f" opacity=".55"/>`+
+    `<ellipse cx="${cx}" cy="${cy}" rx="${22+40*q}" ry="${(22+40*q)*.42}" fill="#1f2937" stroke="#f97316" stroke-width="5" stroke-opacity="${1-q*.6}"/>`;}
+  s+=incense(cx,cy-4,now,1+2*clamp((p-.45)*3,0,1));
+  if(p>=1)s+=tx(cx,cy+150,'白布被燒破了',{s:34,c:'#c92a2a',w:700,a:'middle'});
+  return s;
+}
+function panelB(cx,cy,p,now,op=1){ // 包錢幣
+  const u=.1+.65*p;
+  let s=`<g opacity="${op}"><defs><radialGradient id="cg"><stop offset="0" stop-color="${hc(u+.12)}"/><stop offset="1" stop-color="${hc(u*.8)}"/></radialGradient></defs>`;
+  s+=clothP(cx,cy)+`<ellipse cx="${cx}" cy="${cy}" rx="150" ry="60" fill="url(#cg)" opacity=".55"/><ellipse cx="${cx}" cy="${cy}" rx="150" ry="60" fill="none" stroke="#94a3b8" stroke-width="3" stroke-dasharray="10 7"/>`;
+  s+=`<ellipse cx="${cx}" cy="${cy}" rx="${10+18*p}" ry="${(10+18*p)*.45}" fill="#c08a2e" opacity="${.15+.6*p}"/>`;
+  if(p>0.05){for(let k=0;k<8;k++){const a=k/8*Math.PI*2,r0=30,r1=30+90*clamp(p*1.4,0,1);s+=arrow(cx+r0*Math.cos(a),cy+r0*.4*Math.sin(a),cx+r1*Math.cos(a),cy+r1*.4*Math.sin(a),'#ea580c',4,.75);}}
+  s+=incense(cx,cy-4,now,1);
+  if(p>=1)s+=tx(cx,cy+150,'白布沒破，只有焦黃痕跡',{s:34,c:'#15803d',w:700,a:'middle'});
+  return s+'</g>';
+}
+function renderA(now){
+  const n=step.A,p=PL.p; let s=`<defs><radialGradient id="glow"><stop offset="0" stop-color="#f97316" stop-opacity=".9"/><stop offset="1" stop-color="#f97316" stop-opacity="0"/></radialGradient></defs>`;
+  if(n<=2){
+    s+=`<rect x="60" y="70" width="700" height="760" rx="18" fill="#fffaf5" stroke="#e7d6c8" stroke-width="3"/><rect x="840" y="70" width="700" height="760" rx="18" fill="#fffaf5" stroke="#e7d6c8" stroke-width="3"/>`;
+    s+=tx(410,135,'a　線香直接放在白布上',{s:34,w:700,a:'middle'})+tx(1190,135,n===2?'b　打開白布，摸摸錢幣':'b　白布緊包錢幣',{s:34,w:700,a:'middle'});
+    s+=panelA(410,520,n===0?p:1,now);
+    if(n===0)s+=panelB(1190,520,0,now,.25)+tx(1190,720,'下一步',{s:30,c:'#94a3b8',a:'middle'});
+    if(n===1)s+=panelB(1190,520,p,now);
+    if(n===2){
+      const cx=1190,cy=520;
+      s+=`<defs><radialGradient id="cg2"><stop offset="0" stop-color="${hc(.85)}"/><stop offset="1" stop-color="${hc(.62)}"/></radialGradient></defs>`;
+      s+=`<ellipse cx="${cx}" cy="${cy+14}" rx="150" ry="60" fill="#94a3b8"/><ellipse cx="${cx}" cy="${cy}" rx="150" ry="60" fill="url(#cg2)" stroke="#9a3412" stroke-width="3"/>`;
+      const ph=(now/40)%40;
+      for(let k=0;k<8;k++){const a=k/8*Math.PI*2;s+=`<line x1="${cx+24*Math.cos(a)}" y1="${cy+10*Math.sin(a)}" x2="${cx+135*Math.cos(a)}" y2="${cy+54*Math.sin(a)}" stroke="#7c2d12" stroke-width="5" stroke-dasharray="14 12" stroke-dashoffset="${-ph}"/>`;}
+      s+=`<text x="${cx+150}" y="${cy-110}" font-size="96">🖐️</text>`+tx(cx+130,cy-140,'好燙！',{s:40,c:'#c92a2a',w:700,a:'end'});
+      s+=tx(cx,cy+130,'熱沿著錢幣往四周傳開',{s:32,c:'#9a3412',w:700,a:'middle'});
+      s+=`<polygon points="${cx-200},${cy+235} ${cx-20},${cy+235} ${cx+10},${cy+185} ${cx-170},${cy+185}" fill="#fbfbf8" stroke="#cbd5e1" stroke-width="3"/><ellipse cx="${cx-95}" cy="${cy+210}" rx="26" ry="11" fill="#c08a2e" opacity=".7"/>`+tx(cx+30,cy+222,'白布：只有焦黃',{s:26,c:'#6d5d55'});
+    }
+  }
+  if(n===3){
+    const R=[['銀','#cbd5e1',1.5],['銅','#c97a3c',1.0],['木頭','#b08455',.004],['塑膠','#7dd3fc',.003]],x0=330,L=900;
+    s+=`<defs><linearGradient id="hot" x1="0" x2="1"><stop offset="0" stop-color="#b91c1c"/><stop offset="1" stop-color="#f97316"/></linearGradient></defs>`;
+    s+=`<rect x="200" y="200" width="130" height="560" rx="14" fill="url(#hot)"/>`+tx(265,180,'熱源',{s:34,w:700,a:'middle',c:'#b91c1c'});
+    R.forEach(([nm,col,kc],i)=>{
+      const y=290+i*140,f=Math.min(1.06,Math.sqrt(kc*p));
+      s+=`<rect x="${x0}" y="${y-26}" width="${L}" height="52" rx="8" fill="${col}" stroke="#64748b" stroke-width="2"/>`;
+      for(let k=0;k<60;k++){const xx=k/60,u=f>0?Math.max(0,1-xx/f):0; if(u>.01)s+=`<rect x="${x0+xx*L}" y="${y-26}" width="${L/60+1}" height="52" fill="${hc(.25+.75*u)}" opacity="${Math.min(1,u*1.8)}"/>`;}
+      s+=`<rect x="${x0}" y="${y-26}" width="${L}" height="52" rx="8" fill="none" stroke="#64748b" stroke-width="2"/>`;
+      s+=tx(1260,y+4,nm,{s:38,w:700});
+      if(p>0)s+=f>=1?tx(1260,y+40,'熱已傳到另一端',{s:24,c:'#c92a2a',w:700}):tx(1260,y+40,'還沒傳過來',{s:24,c:'#94a3b8'});
+    });
+    if(p>=1){
+      s+=`<path d="M1460 255 h20 v175 h-20" fill="none" stroke="#c2410c" stroke-width="4"/>`+tx(1495,355,'良導體',{s:30,c:'#c2410c',w:700});
+      s+=`<path d="M1460 535 h20 v175 h-20" fill="none" stroke="#1c6fb8" stroke-width="4"/>`+tx(1495,620,'不良',{s:30,c:'#1c6fb8',w:700})+tx(1495,656,'導體',{s:30,c:'#1c6fb8',w:700});
+    }
+    s+=tx(200,830,'（傳熱快慢為示意，用顏色表示溫度：灰→黃→橘→紅）',{s:24,c:'#6d5d55'});
+  }
+  if(n===4){
+    const sp=(xa,ya,xb,yb,base,f,w)=>{let r=`<line x1="${xa}" y1="${ya}" x2="${xb}" y2="${yb}" stroke="${base}" stroke-width="${w}" stroke-linecap="round"/>`;
+      for(let k=0;k<40;k++){const t=k/40,u=f>0?Math.max(0,1-t/f):0;if(u>.01)r+=`<line x1="${xa+(xb-xa)*t}" y1="${ya+(yb-ya)*t}" x2="${xa+(xb-xa)*(t+1/40)}" y2="${ya+(yb-ya)*(t+1/40)}" stroke="${hc(.3+.7*u)}" stroke-width="${w}" opacity="${Math.min(1,u*1.6)}"/>`;}
+      return r;};
+    const fm=Math.min(1.05,Math.sqrt(1.3*p)),fw=.1*Math.sqrt(p);
+    s+=sp(660,610,330,220,'#94a3b8',fm,22)+`<ellipse cx="660" cy="620" rx="40" ry="26" fill="#94a3b8"/>`;
+    s+=sp(940,610,1270,220,'#a87b4f',fw,24)+`<ellipse cx="940" cy="620" rx="40" ry="26" fill="#a87b4f"/>`;
+    s+=`<path d="M470 560 L1130 560 L1085 790 Q800 835 515 790Z" fill="#475569"/><ellipse cx="800" cy="560" rx="330" ry="52" fill="#f4a259" opacity=".96"/><ellipse cx="800" cy="560" rx="330" ry="52" fill="none" stroke="#334155" stroke-width="6"/>`;
+    for(let k=0;k<5;k++){const x=640+k*80,ph=now/500+k;let d=`M${x} 530`;for(let i=1;i<=6;i++)d+=` L${(x+10*Math.sin(ph+i)).toFixed(1)} ${530-i*22}`;s+=`<path d="${d}" fill="none" stroke="#cbd5e1" stroke-width="5" opacity=".6" stroke-linecap="round"/>`;}
+    for(let k=0;k<6;k++)s+=flame(600+k*80,880,40,now+k*120);
+    s+=tx(330,160,'金屬湯匙',{s:34,w:700,a:'middle'})+tx(1270,160,'木湯匙',{s:34,w:700,a:'middle'});
+    if(p>=1){s+=tx(300,300,'握把：好燙！',{s:32,c:'#c92a2a',w:700,a:'end'})+tx(1300,300,'握把：不燙',{s:32,c:'#15803d',w:700});}
+  }
+  if(n===5){
+    s+=card(80,70,700,760)+card(820,70,700,760);
+    s+=tx(430,135,'鍋子',{s:38,w:700,a:'middle'})+tx(1170,135,'雙層玻璃杯',{s:38,w:700,a:'middle'});
+    s+=`<path d="M200 420 L560 420 L530 600 Q380 640 230 600Z" fill="#94a3b8" stroke="#475569" stroke-width="4"/><rect x="555" y="425" width="190" height="34" rx="14" fill="#1f2937"/>`;
+    s+=`<ellipse cx="380" cy="420" rx="180" ry="26" fill="#fcd34d"/>`;
+    for(let k=0;k<5;k++)s+=flame(260+k*60,690,40,now+k*99);
+    s+=arrow(330,520,330,475,'#ea580c',5)+arrow(420,520,420,475,'#ea580c',5);
+    s+=tx(120,240,'金屬鍋身：熱的良導體',{s:30,c:'#c2410c',w:700})+tx(120,282,'→ 食物熱得快',{s:28});
+    s+=tx(440,770,'塑膠把手：熱的不良導體',{s:30,c:'#1c6fb8',w:700,a:'middle'})+tx(440,808,'→ 拿著不燙手',{s:28,a:'middle'});
+    s+=`<line x1="650" y1="470" x2="560" y2="730" stroke="#1c6fb8" stroke-width="3" stroke-dasharray="6 6"/>`;
+    // 雙層杯
+    const X=1170;
+    s+=`<path d="M${X-150} 260 L${X+150} 260 L${X+120} 680 Q${X} 700 ${X-120} 680Z" fill="#e0f2fe" stroke="#64748b" stroke-width="4" opacity=".9"/>`;
+    s+=`<path d="M${X-115} 285 L${X+115} 285 L${X+92} 650 Q${X} 668 ${X-92} 650Z" fill="#fff" stroke="#64748b" stroke-width="4"/>`;
+    s+=`<path d="M${X-108} 380 L${X+108} 380 L${X+92} 650 Q${X} 668 ${X-92} 650Z" fill="#b45309" opacity=".85"/>`;
+    for(let k=0;k<3;k++){const x=X-50+k*50,ph=now/500+k;let d=`M${x} 360`;for(let i=1;i<=5;i++)d+=` L${(x+8*Math.sin(ph+i)).toFixed(1)} ${360-i*20}`;s+=`<path d="${d}" fill="none" stroke="#cbd5e1" stroke-width="5" opacity=".7" stroke-linecap="round"/>`;}
+    s+=arrow(X+250,470,X+138,470,'#1c6fb8',5)+tx(X+210,420,'中間是',{s:28,c:'#1c6fb8',a:'middle'})+tx(X+210,455,'空氣',{s:28,c:'#1c6fb8',w:700,a:'middle'});
+    s+=tx(X,770,'空氣不易導熱 → 拿著不燙',{s:30,c:'#1c6fb8',w:700,a:'middle'});
+  }
+  $('#svg').innerHTML=s;
+}
+
+/* ================= ② 熱對流 ================= */
+const TB={L:{cx:540,hc:29,tb:.8,yb:745},R:{cx:1060,hc:9,tb:.3}};
+const WT=333,WB=760,NC=30,CH=(WB-WT)/NC;
+function tempsB(side,tau){
+  const T=[];
+  if(side==='L'){const u=clamp(tau/.8,0,1);for(let i=0;i<NC;i++)T.push(Math.min(100,25+75*u+4*(i/(NC-1))*(1-u)*u*3));}
+  else{const u=clamp(tau/.3,0,1),top=25+75*u,bot=25+6*tau;for(let i=0;i<NC;i++)T.push(i<=9?top:bot+(top-bot)*Math.exp(-(i-9)/1.6));}
+  return T;
+}
+const BITS=[...Array(16)].map((_,i)=>({x:((i*37)%70)/70,ph:i*0.83,lane:.45+((i*53)%50)/100,s:i%2?1:-1,c:['#e11d48','#16a34a','#f59e0b','#2563eb'][i%4],r:(i*47)%180}));
+function tubePath(cx){return `M${cx-45} 150 L${cx-45} 715 A45 45 0 0 0 ${cx+45} 715 L${cx+45} 150`;}
+function tube(cx,tau,side,now){
+  const T=tempsB(side,tau),tb=TB[side].tb,boil=tau>=tb,b=clamp((tau-tb)/.06,0,1);
+  let s=`<defs><clipPath id="cp${side}"><path d="${tubePath(cx)}Z"/></clipPath></defs><g clip-path="url(#cp${side})">`;
+  for(let i=0;i<NC;i++)s+=`<rect x="${cx-50}" y="${WT+i*CH}" width="100" height="${CH+1}" fill="${wc(T[i])}"/>`;
+  const yt=345,yb=side==='L'?740:475,ym=(yt+yb)/2;
+  if(boil){for(let k=0;k<9;k++){const H=yb-yt,y=yb-((now/1000*140+k*61)%H),x=cx+((k*29)%60)-30;s+=`<circle cx="${x}" cy="${y}" r="${5+(k%3)*2}" fill="none" stroke="#fff" stroke-width="3" opacity=".85"/>`;}}
+  BITS.forEach(q=>{
+    const sx=cx-36+q.x*72,sy=WT+6+3*Math.sin(now/400+q.ph);
+    const ph=q.ph*2+now/1000*1.7,hh=(yb-yt)/2*q.lane,lx=cx+q.s*(5+30*q.lane*(1-Math.cos(ph))/2),ly=ym-hh*Math.sin(ph);
+    const x=sx+(lx-sx)*b,y=sy+(ly-sy)*b;
+    s+=`<rect x="${x-6}" y="${y-4}" width="12" height="8" fill="${q.c}" transform="rotate(${q.r+now/20*b} ${x} ${y})"/>`;
+  });
+  s+=`</g><path d="${tubePath(cx)}" fill="none" stroke="#64748b" stroke-width="5"/><ellipse cx="${cx}" cy="150" rx="47" ry="8" fill="none" stroke="#64748b" stroke-width="4"/>`;
+  return {s,T,boil};
+}
+const B={mode:'c',day:true,seen:new Set()};
+function enterB(n){
+  if(n===0)setPlay(0,'','探討活動 5-3 ②：兩支相同的試管各裝約七分滿的水，撒進一些碎色紙；一支從<b>底部</b>加熱，另一支從<b>上方</b>加熱，用相同的酒精燈同時開始。');
+  if(n===1)setPlay(0,'','想一想：同時開始加熱，<b>哪一支先沸騰</b>？沸騰的時候，摸兩支試管的<b>底部</b>，會一樣燙嗎？');
+  if(n===2)setPlay(14,'開始加熱','按「開始加熱」，注意兩支試管的水溫和色紙。','<b>上方加熱</b>的先沸騰，但底部水溫幾乎沒變；<b>底部加熱</b>的比較晚沸騰，但整支試管的水都沸騰了。色紙告訴我們：水在流動。',()=>exDone('B'));
+  if(n===3){setPlay(0,'','底部的水受熱 → <b>體積膨脹、密度變小 → 往上浮</b>；上面較冷的水密度較大 → <b>往下沉</b>。水這樣循環流動，把熱帶到整支試管。這叫<b>熱對流</b>，發生在<b>液體和氣體</b>裡。');tick('k4');}
+  if(n===4)setPlay(0,'','從上方加熱：熱水本來就在上面，<b>不會往下流</b>，熱帶不到底部。加熱處以上的水量少，很快就沸騰，但底部的水溫變化不大。');
+  if(n===5){setPlay(0,'',null,null,null,`<button class="btn" data-act="bmode" data-m="c">❄ 冷氣（裝在高處）</button><button class="btn" data-act="bmode" data-m="h">🔥 暖氣（放在低處）</button>`);setB(B.mode);}
+  if(n===6){setPlay(0,'',null,null,null,`<button class="btn" data-act="bday" data-d="1">☀ 白天</button><button class="btn" data-act="bday" data-d="0">🌙 晚上</button>`);setDay(B.day);}
+}
+function setB(m){B.mode=m;B.seen.add(m);if(B.seen.size>=2)tick('k5');
+  document.querySelectorAll('[data-act="bmode"]').forEach(b=>b.classList.toggle('sel',b.dataset.m===m));
+  setCap(m==='c'?'冷氣吹出的冷空氣<b>密度大、往下沉</b>，所以冷氣裝在<b>高處</b>，冷空氣才會一路沉到房間下方，整間的空氣對流起來。':'暖氣旁的熱空氣<b>密度小、往上升</b>，所以暖氣放在<b>低處</b>，熱空氣才會一路升上去，整間房間都暖。燒開水從壺底加熱也是同樣的道理。');}
+function setDay(d){B.day=d;document.querySelectorAll('[data-act="bday"]').forEach(b=>b.classList.toggle('sel',(b.dataset.d==='1')===d));
+  setCap(SUP+(d?'白天陸地升溫比海水快，陸地上的空氣變熱上升，海面較涼的空氣流過來補 → 風從海吹向陸地，叫<b>海風</b>。':'晚上陸地降溫比海水快，換成海面上的空氣較暖而上升，陸地的涼空氣流向海面 → 風從陸地吹向海，叫<b>陸風</b>。')+'（教師用書註明國中不需教授，這裡當補充）');}
+ACT.bmode=b=>setB(b.dataset.m); ACT.bday=b=>setDay(b.dataset.d==='1');
+function loopParts(cx,cy,a,b,n,dir,ph0,now,colFn,r=9){
+  let s='';for(let k=0;k<n;k++){const ph=ph0+dir*now/1000*.55+k/n*Math.PI*2,x=cx+a*Math.cos(ph),y=cy-b*Math.sin(ph),u=((dir>0?ph-ph0:ph0-ph)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)/(Math.PI*2);
+    const lane=.75+.25*((k*7)%4)/3;s+=`<circle cx="${cx+(x-cx)*lane}" cy="${cy+(y-cy)*lane}" r="${r}" fill="${colFn(u,x,y)}" opacity=".9"/>`;}
+  return s;
+}
+function renderB(now){
+  const n=step.B; let s='';
+  if(n<=4){
+    const tau=n<=1?0:(n===2?PL.p:1);
+    const L=tube(540,tau,'L',now),R=tube(1060,tau,'R',now);
+    const dimL=n===4?.25:1,dimR=n===3?.25:1;
+    s+=`<g opacity="${dimL}">`+tx(540,110,'從底部加熱',{s:34,w:700,a:'middle'})+L.s+lamp(540,792,now,42,0,true,.8)+'</g>';
+    s+=`<g opacity="${dimR}">`+tx(1060,110,'從上方加熱',{s:34,w:700,a:'middle'})+R.s+`<rect x="1105" y="625" width="110" height="255" rx="8" fill="#cbd5e1"/>`+tx(1160,760,'墊高',{s:24,c:'#475569',a:'middle'})+lamp(1160,540,now,78,-50,true,.85)+'</g>';
+    if(n>=2){
+      const rd=(x,a,T,lab,y)=>tx(x,y,`${lab} ${Math.round(T)}℃`,{s:30,w:700,a,c:T>95?'#c92a2a':'#1f2937'});
+      s+=`<g opacity="${dimL}">`+rd(470,'end',L.T[0],'上層',370)+rd(470,'end',L.T[NC-1],'底部',735)+'</g>';
+      s+=`<g opacity="${dimR}">`+rd(1235,'start',R.T[0],'上層',370)+rd(1235,'start',R.T[NC-1],'底部',735)+'</g>';
+      if(L.boil)s+=`<g opacity="${dimL}">`+tx(470,300,'沸騰！',{s:34,c:'#c92a2a',w:700,a:'end'})+'</g>';
+      if(R.boil)s+=`<g opacity="${dimR}">`+tx(1235,300,'沸騰！',{s:34,c:'#c92a2a',w:700})+'</g>';
+    }
+    if(n===3){
+      s+=arrow(540,720,540,380,'#dc2626',9)+arrow(505,385,505,700,'#2563eb',6)+arrow(575,385,575,700,'#2563eb',6);
+      s+=card(640,300,330,330,'#fca5a5')+tx(660,360,'熱的水',{s:30,c:'#dc2626',w:700})+tx(660,400,'膨脹、密度變小',{s:28})+tx(660,438,'→ 上浮',{s:28,c:'#dc2626',w:700});
+      s+=tx(660,500,'冷的水',{s:30,c:'#2563eb',w:700})+tx(660,540,'密度較大',{s:28})+tx(660,578,'→ 下沉',{s:28,c:'#2563eb',w:700});
+    }
+    if(n===4){
+      s+=arrow(1060,470,1060,360,'#dc2626',8)+arrow(1028,365,1028,465,'#2563eb',5)+arrow(1092,365,1092,465,'#2563eb',5);
+      s+=`<line x1="1000" y1="485" x2="1120" y2="485" stroke="#475569" stroke-width="3" stroke-dasharray="8 6"/>`;
+      s+=card(630,300,340,360,'#93c5fd')+tx(650,355,'加熱處以上',{s:30,c:'#dc2626',w:700})+tx(650,395,'水少 → 很快沸騰',{s:28});
+      s+=tx(650,470,'加熱處以下',{s:30,c:'#2563eb',w:700})+tx(650,510,'熱水不會往下流',{s:28})+tx(650,550,'→ 底部不太熱',{s:28,c:'#2563eb',w:700});
+    }
+  }
+  if(n===5){
+    const c=B.mode==='c';
+    s+=`<rect x="200" y="110" width="1200" height="700" fill="#fdfcfb" stroke="#475569" stroke-width="6"/><rect x="200" y="790" width="1200" height="20" fill="#d6c4b4"/>`;
+    s+=`<rect x="1250" y="140" width="140" height="70" rx="10" fill="${c?'#e0f2fe':'#f1f5f9'}" stroke="#64748b" stroke-width="3"/>`+tx(1320,250,'冷氣',{s:28,a:'middle',c:c?'#1c6fb8':'#94a3b8',w:700});
+    s+=`<rect x="215" y="690" width="140" height="100" rx="10" fill="${c?'#f1f5f9':'#fee2e2'}" stroke="#64748b" stroke-width="3"/>`;
+    for(let k=0;k<4;k++)s+=`<line x1="${235+k*33}" y1="705" x2="${235+k*33}" y2="775" stroke="${c?'#cbd5e1':'#dc2626'}" stroke-width="8" stroke-linecap="round"/>`;
+    s+=tx(285,670,'暖氣',{s:28,a:'middle',c:c?'#94a3b8':'#c92a2a',w:700});
+    const cold=u=>mix([[0,[37,99,235]],[.6,[147,197,253]],[1,[226,232,240]]],u),hot=u=>mix([[0,[220,38,38]],[.6,[253,186,116]],[1,[226,232,240]]],u);
+    if(c){s+=loopParts(800,460,520,270,46,-1,Math.PI/3,now,cold,11);
+      s+=arrow(1240,300,1240,600,'#2563eb',10,.55)+arrow(360,620,360,320,'#94a3b8',8,.45)+tx(1210,460,'冷空氣下沉',{s:32,c:'#1c6fb8',w:700,a:'end'});}
+    else{s+=loopParts(800,460,520,270,46,-1,Math.PI*1.25,now,hot,11);
+      s+=arrow(370,640,370,300,'#dc2626',10,.55)+arrow(1240,320,1240,620,'#94a3b8',8,.45)+tx(400,460,'熱空氣上升',{s:32,c:'#c92a2a',w:700});}
+  }
+  if(n===6){
+    const d=B.day;
+    s+=`<rect x="0" y="0" width="1600" height="900" fill="${d?'#e0f2fe':'#1e293b'}"/>`;
+    s+=`<rect x="0" y="640" width="800" height="260" fill="#3b82f6"/><path d="M800 640 L1600 610 L1600 900 L800 900Z" fill="#a16207"/><rect x="800" y="600" width="800" height="44" fill="#65a30d" opacity=".0"/>`;
+    s+=tx(400,760,'海',{s:44,c:'#fff',w:700,a:'middle'})+tx(1200,780,'陸地',{s:44,c:'#fff',w:700,a:'middle'});
+    s+=d?`<circle cx="1380" cy="110" r="55" fill="#fbbf24"/>`:`<circle cx="1380" cy="110" r="45" fill="#f1f5f9"/><circle cx="1400" cy="95" r="40" fill="#1e293b"/>`;
+    const warm=(u,x)=>{const w=d?x>800:x<800;return w?'#f87171':'#93c5fd';};
+    s+=loopParts(800,420,520,160,36,d?1:-1,0,now,warm,11);
+    const wind=d?arrow(560,590,1040,590,'#fff',12,.9):arrow(1040,590,560,590,'#fff',12,.9);
+    s+=wind+tx(800,560,d?'海風（海 → 陸）':'陸風（陸 → 海）',{s:38,c:d?'#0f172a':'#fff',w:700,a:'middle'});
+    s+=tx(d?1250:350,250,'較熱，空氣上升',{s:30,c:'#dc2626',w:700,a:'middle'})+tx(d?350:1250,250,'較涼，空氣下沉',{s:30,c:d?'#1d4ed8':'#93c5fd',w:700,a:'middle'});
+    s+=supTag(30,30);
+  }
+  $('#svg').innerHTML=s;
+}
+
+/* ================= ③ 熱輻射 ================= */
+const CT={hot:t=>[25+14*(1-Math.exp(-t/1.6)),25+6*(1-Math.exp(-t/1.6))],ice:t=>[25-9*(1-Math.exp(-t/1.6)),25-4*(1-Math.exp(-t/1.6))]};
+const C={wall:false};
+function enterC(n){
+  if(n===0)setPlay(0,'','探討活動 5-3 ③：兩支溫度計的底端分別包<b>黑布</b>和<b>白布</b>，掛在鐵架上，點燃的酒精燈放在兩支正中間。');
+  if(n===1)setPlay(9,'開始加熱','按「開始加熱」，觀察 3 分鐘內兩支溫度計的變化（數字為示意）。','<b>包黑布的溫度上升得比較快</b>。酒精燈和溫度計沒有碰在一起，熱是怎麼過去的？',()=>exDone('C'));
+  if(n===2){setPlay(0,'','熱直接從酒精燈傳出去，<b>不需要介質</b>，這叫<b>熱輻射</b>（太陽的熱也是這樣穿過太空來到地球）。<b>顏色深、表面粗糙</b>的容易吸收輻射；<b>顏色淺、表面光滑</b>的較不易吸收。溫度愈高，輻射愈強。');PL.p=1;tick('k6');}
+  if(n===3)setPlay(0,'','想一想：把酒精燈換成一大堆<b>冰塊</b>，哪一支溫度計的溫度會<b>下降得比較快</b>？');
+  if(n===4)setPlay(9,'開始','按「開始」揭曉（數字為示意）。','<b>包黑布的降溫較快</b>：深色的物體容易吸收輻射，也<b>容易放出</b>輻射；白布不易放熱，降溫比較慢。');
+  if(n===5){C.wall=false;setPlay(0,'','生活應用：太陽能熱水器上的集熱板做成<b>深色</b>，多吸收陽光的輻射熱；油罐車、儲油槽漆成<b>淺色</b>，少吸收輻射熱，溫度才不會太高。',null,null,`<button class="btn" data-act="wall">揭曉：外牆漆什麼顏色？</button>`);}
+}
+ACT.wall=()=>{C.wall=true;setCap('探究提問：想讓房子少吸熱，外牆漆<b>淺色</b>比較好，淺色不容易吸收太陽的輻射熱。');};
+function iceCubes(cx,y){let s='';[[-90,0],[-30,0],[30,0],[90,0],[-60,-55],[0,-55],[60,-55],[-30,-108],[30,-108]].forEach(([dx,dy])=>{s+=`<rect x="${cx+dx-28}" y="${y+dy-50}" width="56" height="52" rx="8" fill="#dbeafe" stroke="#60a5fa" stroke-width="3" opacity=".95"/><line x1="${cx+dx-16}" y1="${y+dy-40}" x2="${cx+dx-4}" y2="${y+dy-40}" stroke="#fff" stroke-width="4"/>`;});return s;}
+function renderC(now){
+  const n=step.C; let s='';
+  if(n<=4){
+    const ice=n>=3,t=(n===1||n===4)?PL.p*3:(n===2?3:0),[Tb,Tw]=(ice?CT.ice:CT.hot)(t);
+    s+=`<rect x="250" y="845" width="1100" height="22" rx="6" fill="#64748b"/><rect x="300" y="170" width="16" height="680" fill="#64748b"/><rect x="1284" y="170" width="16" height="680" fill="#64748b"/><rect x="300" y="165" width="1000" height="16" fill="#64748b"/>`;
+    [[560,Tb,'#1f2937','黑布'],[1040,Tw,'#fff','白布']].forEach(([x,T,col,nm])=>{
+      s+=`<line x1="${x}" y1="181" x2="${x}" y2="215" stroke="#475569" stroke-width="3"/>`+therm(x,215,640,T,0,50);
+      s+=`<rect x="${x-48}" y="590" width="96" height="100" rx="22" fill="${col}" stroke="#475569" stroke-width="3"/>`;
+      s+=tx(x,735,nm,{s:32,w:700,a:'middle'});
+      if(n!==0&&n!==3||(n===3))s+=tx(x+(x<800?-70:70),420,`${T.toFixed(1)}℃`,{s:40,w:700,a:x<800?'end':'start',c:'#b91c1c'});
+    });
+    if(!ice)s+=lamp(800,740,now,95);else s+=iceCubes(800,840);
+    const run=(n===1||n===4)&&PL.p>0||n===2;
+    if(run&&!ice){const ph=now/120;s+=wavy(760,640,620,640,'#f97316',ph,5,.9)+wavy(840,640,980,640,'#f97316',ph,5,.9)+wavy(765,610,615,580,'#f97316',ph+1,4,.6)+wavy(835,610,985,580,'#f97316',ph+1,4,.6);}
+    if(run&&ice){const ph=now/120;s+=wavy(612,640,700,700,'#1f2937',ph,6,.9)+wavy(612,600,700,660,'#1f2937',ph+1,6,.7)+wavy(988,640,900,700,'#94a3b8',ph,4,.6);}
+    if(n===1||n===4){ // 小圖：溫度—時間
+      const gx=640,gy=230,gw=320,gh=230,X=v=>gx+v/3*gw,Y=T=>gy+gh-(T-10)/35*gh;
+      s+=`<rect x="${gx-50}" y="${gy-40}" width="${gw+80}" height="${gh+90}" rx="12" fill="#fff" stroke="#e2e8f0" stroke-width="2"/><line x1="${gx}" y1="${gy}" x2="${gx}" y2="${gy+gh}" stroke="#475569" stroke-width="2"/><line x1="${gx}" y1="${gy+gh}" x2="${gx+gw}" y2="${gy+gh}" stroke="#475569" stroke-width="2"/>`;
+      s+=tx(gx-8,gy+8,'℃',{s:20,a:'end',c:'#6d5d55'})+tx(gx+gw,gy+gh+30,'時間（分）',{s:20,a:'end',c:'#6d5d55'})+tx(gx-8,Y(25)+7,'25',{s:20,a:'end',c:'#6d5d55'});
+      [1,2,3].forEach(m=>s+=tx(X(m),gy+gh+24,m,{s:18,a:'middle',c:'#6d5d55'}));
+      const f=ice?CT.ice:CT.hot;let pb='',pw='';for(let i=0;i<=40;i++){const tt=t*i/40,[b,w]=f(tt);pb+=(i?'L':'M')+X(tt).toFixed(1)+' '+Y(b).toFixed(1);pw+=(i?'L':'M')+X(tt).toFixed(1)+' '+Y(w).toFixed(1);}
+      s+=`<path d="${pb}" fill="none" stroke="#111827" stroke-width="5"/><path d="${pw}" fill="none" stroke="#94a3b8" stroke-width="5" stroke-dasharray="10 6"/>`;
+      s+=tx(gx+gw+20,gy-14,`${t.toFixed(1)} 分`,{s:24,a:'end',w:700});
+      s+=tx(gx+10,gy-14,'— 黑布　- - 白布',{s:20,c:'#6d5d55'});
+    }
+    if(n===2){
+      s+=card(600,215,400,250,'#fdba74')+tx(800,265,'熱輻射',{s:36,c:'#c2410c',w:700,a:'middle'});
+      s+=tx(800,315,'不需要介質',{s:30,w:700,a:'middle'})+tx(800,360,'黑布：吸收多 → 升溫快',{s:26,a:'middle'})+tx(800,400,'白布：吸收少 → 升溫慢',{s:26,a:'middle'})+tx(800,440,'溫度愈高，輻射愈強',{s:26,a:'middle',c:'#c2410c'});
+    }
+    if(n===3)s+=tx(800,330,'？',{s:120,c:'#c2410c',w:700,a:'middle'});
+  }
+  if(n===5){
+    s+=card(40,70,490,760)+card(555,70,490,760)+card(1070,70,490,760);
+    s+=tx(285,130,'太陽能熱水器',{s:34,w:700,a:'middle'})+tx(800,130,'油罐車',{s:34,w:700,a:'middle'})+tx(1315,130,'房子外牆',{s:34,w:700,a:'middle'});
+    const ph=now/120;
+    // 集熱板
+    s+=`<circle cx="120" cy="230" r="40" fill="#fbbf24"/>`+wavy(160,260,250,390,'#f59e0b',ph,4,.9)+wavy(140,280,200,420,'#f59e0b',ph+1,4,.7);
+    s+=`<polygon points="140,560 420,420 450,470 170,610" fill="#1e293b" stroke="#475569" stroke-width="3"/>`;
+    for(let k=1;k<6;k++)s+=`<line x1="${140+k*47}" y1="${560-k*23.5}" x2="${170+k*47}" y2="${610-k*23.5}" stroke="#475569" stroke-width="3"/>`;
+    s+=`<rect x="330" y="330" width="150" height="70" rx="35" fill="#e2e8f0" stroke="#64748b" stroke-width="3"/>`+tx(405,375,'水箱',{s:24,c:'#475569',a:'middle'});
+    s+=tx(285,700,'集熱板是深色',{s:30,c:'#c2410c',w:700,a:'middle'})+tx(285,742,'→ 多吸收輻射熱',{s:28,a:'middle'});
+    // 油罐車
+    s+=`<circle cx="640" cy="230" r="40" fill="#fbbf24"/>`+wavy(680,260,760,400,'#f59e0b',ph,4,.9);
+    s+=`<rect x="620" y="420" width="330" height="130" rx="65" fill="#f8fafc" stroke="#64748b" stroke-width="4"/><rect x="950" y="455" width="70" height="95" rx="10" fill="#e2e8f0" stroke="#64748b" stroke-width="3"/><rect x="610" y="548" width="420" height="22" fill="#94a3b8"/>`;
+    [670,760,900,990].forEach(x=>s+=`<circle cx="${x}" cy="585" r="28" fill="#334155"/>`);
+    s+=arrow(780,410,700,330,'#f59e0b',4,.7);
+    s+=tx(800,700,'車身漆成淺色',{s:30,c:'#1c6fb8',w:700,a:'middle'})+tx(800,742,'→ 少吸收輻射熱',{s:28,a:'middle'});
+    // 外牆（探究提問）
+    s+=`<circle cx="1150" cy="220" r="36" fill="#fbbf24"/>`;
+    s+=`<rect x="1110" y="390" width="160" height="170" fill="#334155"/><polygon points="1100,390 1190,320 1280,390" fill="#475569"/><rect x="1350" y="390" width="160" height="170" fill="#f8fafc" stroke="#94a3b8" stroke-width="3"/><polygon points="1340,390 1430,320 1520,390" fill="#e2e8f0" stroke="#94a3b8" stroke-width="3"/>`;
+    s+=tx(1190,600,'深色',{s:28,a:'middle'})+tx(1430,600,'淺色',{s:28,a:'middle'});
+    if(C.wall){s+=`<rect x="1335" y="300" width="190" height="320" rx="14" fill="none" stroke="#15803d" stroke-width="6"/>`+tx(1315,700,'淺色牆比較涼',{s:30,c:'#15803d',w:700,a:'middle'})+tx(1315,742,'→ 少吸收輻射熱',{s:28,a:'middle'});}
+    else s+=tx(1315,700,'哪一種比較涼？',{s:30,c:'#c2410c',w:700,a:'middle'})+tx(1315,742,'（探究提問 p.128）',{s:24,c:'#6d5d55',a:'middle'});
+  }
+  $('#svg').innerHTML=s;
+}
+
+/* ================= ④ 比較與應用 ================= */
+const D={rev:0,fluff:.15};
+function enterD(n){
+  if(n===0){D.rev=0;setPlay(0,'','三種熱的傳播方式比一比：按「揭曉下一列」。',null,null,`<button class="btn primary" data-act="rev">揭曉下一列</button><button class="btn" data-act="revAll">全部揭曉</button><button class="btn" data-act="rev0">↺ 收起</button>`);}
+  if(n===1)setPlay(0,'',SUP+'保溫瓶怎麼留住熱？① 防<b>傳導</b>：瓶蓋用塑膠（不良導體）；瓶身做成兩層，中間抽成<b>真空</b>，沒有物質，熱就無法傳導出去。');
+  if(n===2)setPlay(0,'',SUP+'② 防<b>對流</b>：瓶頸做得<b>窄</b>，再蓋緊瓶蓋，瓶內的熱空氣流不出去，外面的冷空氣也進不來。');
+  if(n===3)setPlay(0,'',SUP+'③ 防<b>輻射</b>：夾層的兩個面都<b>鍍上銀</b>，像鏡子一樣把輻射熱反射回瓶內。');
+  if(n===4){setPlay(0,'','棉被愈<b>蓬鬆</b>，裡面不流動的<b>空氣</b>愈多；空氣不容易傳熱，體溫就不容易散失。被壓扁的羽絨衣，穿之前先<b>拍一拍、甩一甩</b>，讓它恢復蓬鬆再穿。',null,null,
+    `<span class="lbl">蓬鬆程度</span><input type="range" min="0" max="1" step="0.01" value="${D.fluff}" id="dF" oninput="D.fluff=+this.value"><button class="btn" data-act="squash">壓扁</button><button class="btn primary" data-act="pat">拍一拍</button>`);}
+}
+ACT.rev=()=>{D.rev=Math.min(3,D.rev+1);if(D.rev>=3)tick('k1');};
+ACT.revAll=()=>{D.rev=3;tick('k1');};
+ACT.rev0=()=>{D.rev=0;};
+ACT.squash=()=>{D.target=0;};
+ACT.pat=()=>{D.target=1;};
+function renderD(now,dt){
+  const n=step.D; let s='';
+  if(n===0){
+    const X=[80,340,740,1140,1540],Y=[80,190,340,560,780],H=['熱傳導','熱對流','熱輻射'],HC=['#c2410c','#1c6fb8','#b91c1c'];
+    const R=['怎麼傳','重點','生活應用'];
+    const CELL=[
+     [['靠接觸，熱從一處','傳到另一處'],['液體、氣體流動，','把熱一起帶走'],['不需要介質，','直接傳出去']],
+     [['良導體：大多數金屬','不良導體：塑膠、','木頭、不流動的空氣'],['熱的：膨脹、密度小','→ 上升','冷的：密度大 → 下沉'],['深色、粗糙：','吸收和放出都快','淺色、光滑：都較慢']],
+     [['金屬鍋身','塑膠把手'],['冷氣裝高處','暖氣放低處'],['深色集熱板','淺色油罐車']]];
+    s+=`<rect x="${X[0]}" y="${Y[0]}" width="${X[4]-X[0]}" height="${Y[4]-Y[0]}" rx="14" fill="#fff" stroke="#cbd5e1" stroke-width="3"/>`;
+    for(let j=0;j<3;j++)s+=`<rect x="${X[j+1]}" y="${Y[0]}" width="${X[j+2]-X[j+1]}" height="${Y[1]-Y[0]}" fill="${HC[j]}"/>`+tx((X[j+1]+X[j+2])/2,Y[0]+72,H[j],{s:42,c:'#fff',w:700,a:'middle'});
+    for(let i=0;i<3;i++){
+      s+=`<line x1="${X[0]}" y1="${Y[i+1]}" x2="${X[4]}" y2="${Y[i+1]}" stroke="#cbd5e1" stroke-width="3"/>`;
+      s+=tx((X[0]+X[1])/2,(Y[i+1]+Y[i+2])/2+12,R[i],{s:34,w:700,a:'middle'});
+      for(let j=0;j<3;j++){
+        const cx=(X[j+1]+X[j+2])/2,cy=(Y[i+1]+Y[i+2])/2;
+        if(i<D.rev){const L=CELL[i][j];L.forEach((t,k)=>s+=tx(cx,cy+12+(k-(L.length-1)/2)*44,t,{s:31,a:'middle',w:k===0&&L.length>2?400:400}));}
+        else s+=`<rect x="${X[j+1]+30}" y="${Y[i+1]+25}" width="${X[j+2]-X[j+1]-60}" height="${Y[i+2]-Y[i+1]-50}" rx="12" fill="#f1f5f9"/>`+tx(cx,cy+14,'？',{s:44,c:'#94a3b8',a:'middle',w:700});
+      }
+    }
+    for(let j=1;j<4;j++)s+=`<line x1="${X[j]}" y1="${Y[0]}" x2="${X[j]}" y2="${Y[4]}" stroke="#cbd5e1" stroke-width="3"/>`;
+  }
+  if(n>=1&&n<=3){
+    // 保溫瓶剖面
+    const hl=(k)=>n===k;
+    s+=`<rect x="340" y="230" width="380" height="600" rx="40" fill="#cbd5e1" stroke="#475569" stroke-width="5"/>`;
+    s+=`<rect x="365" y="255" width="330" height="550" rx="30" fill="${hl(1)?'#fef9c3':'#f8fafc'}" stroke="${hl(3)?'#a1a1aa':'#94a3b8'}" stroke-width="${hl(3)?10:3}"/>`;
+    s+=`<path d="M395 300 L395 760 Q395 780 415 780 L645 780 Q665 780 665 760 L665 300 L590 300 L590 250 L470 250 L470 300Z" fill="#fff" stroke="${hl(3)?'#a1a1aa':'#64748b'}" stroke-width="${hl(3)?10:4}"/>`;
+    s+=`<path d="M400 360 L660 360 L660 760 Q660 775 645 775 L415 775 Q400 775 400 760Z" fill="#f97316" opacity=".75"/>`;
+    s+=`<rect x="455" y="170" width="150" height="80" rx="12" fill="${hl(1)?'#1c6fb8':'#334155'}" stroke="${hl(2)?'#dc2626':'none'}" stroke-width="6"/>`+tx(530,220,'塑膠蓋',{s:24,c:'#fff',a:'middle',w:700});
+    if(hl(1)){s+=tx(380,540,'真',{s:24,c:'#a16207',w:700,a:'middle'})+tx(380,570,'空',{s:24,c:'#a16207',w:700,a:'middle'});
+      [420,520,620,720].forEach(y=>{s+=arrow(660,y,700,y,'#dc2626',5,.8)+`<path d="M700 ${y-14} l20 28 M720 ${y-14} l-20 28" stroke="#c92a2a" stroke-width="5"/>`;});
+      s+=arrow(530,300,530,262,'#dc2626',5,.8)+`<path d="M560 255 l20 24 M580 255 l-20 24" stroke="#c92a2a" stroke-width="5"/>`;}
+    if(hl(2)){const ph=now/1000*1.4;for(let k=0;k<8;k++){const a=ph+k/8*Math.PI*2;s+=`<circle cx="${530+52*Math.cos(a)}" cy="${320-28*Math.sin(a)}" r="8" fill="#f87171"/>`;}
+      s+=arrow(530,300,530,258,'#dc2626',6,.9)+`<path d="M555 240 l24 28 M579 240 l-24 28" stroke="#c92a2a" stroke-width="6"/>`;
+      s+=`<path d="M470 300 L470 250 M590 300 L590 250" stroke="#dc2626" stroke-width="8"/>`+tx(250,280,'瓶頸窄',{s:28,c:'#dc2626',w:700,a:'middle'});}
+    if(hl(3)){const ph=now/120;[430,560,690].forEach((y,i)=>{s+=wavy(560,y,655,y-30,'#f97316',ph+i,4,.9)+wavy(655,y-30,580,y-75,'#f97316',ph+i+1,4,.6);});
+      s+=tx(250,520,'鍍銀面',{s:28,c:'#52525b',w:700,a:'middle'})+arrow(300,510,360,510,'#52525b',4);}
+    const items=[['① 防傳導','塑膠蓋＋真空夾層'],['② 防對流','瓶頸窄＋蓋緊瓶蓋'],['③ 防輻射','夾層鍍銀，反射輻射熱']];
+    items.forEach(([a,b],i)=>{const y=230+i*190,on=n===i+1,past=n>i+1;
+      s+=`<rect x="860" y="${y}" width="640" height="150" rx="16" fill="${on?'#fdebdf':'#fff'}" stroke="${on?'#c2410c':(past?'#15803d':'#e2e8f0')}" stroke-width="${on?5:3}" opacity="${on||past?1:.5}"/>`;
+      s+=tx(895,y+62,a+(past?' ✔':''),{s:38,w:700,c:on?'#c2410c':(past?'#15803d':'#94a3b8')})+tx(895,y+115,b,{s:32,c:on||past?'#1f2937':'#94a3b8'});});
+    s+=supTag(30,30)+tx(140,60,'保溫瓶剖面（教師用書補充資料）',{s:26,c:'#6d5d55'});
+  }
+  if(n===4){
+    if(D.target!=null){D.fluff+=(D.target-D.fluff)*Math.min(1,dt*3);if(Math.abs(D.target-D.fluff)<.005){D.fluff=D.target;D.target=null;}const sl=$('#dF');if(sl)sl.value=D.fluff;}
+    const f=D.fluff,th=60+230*f,yb=700,yt=yb-th;
+    s+=`<rect x="200" y="${yb}" width="1200" height="110" fill="#fcd9bd"/>`+tx(800,775,'身體（37℃）',{s:34,a:'middle',w:700,c:'#9a3412'});
+    s+=`<path d="M200 ${yb} L200 ${yt+20} Q200 ${yt} 220 ${yt} L1380 ${yt} Q1400 ${yt} 1400 ${yt+20} L1400 ${yb}Z" fill="#e0e7ff" stroke="#6366f1" stroke-width="4"/>`;
+    const fr=v=>{const t=Math.sin(v)*43758.5453;return t-Math.floor(t);};
+    const nA=Math.round(10+70*f);for(let k=0;k<nA;k++){const x=225+fr(k*12.9898)*1150,y=yt+14+fr(k*78.233)*Math.max(8,th-28);s+=`<circle cx="${x}" cy="${y}" r="${7+9*f}" fill="#fff" stroke="#a5b4fc" stroke-width="2" opacity=".9"/>`;}
+    const reach=(1-f)*(th+130)+45*f,ph=now/1000;
+    for(let k=0;k<8;k++){const x=290+k*146,y0=yb-6,u=(ph*.7+k*.29)%1,len=reach*(.35+.65*u);s+=arrow(x,y0,x,y0-len,'#dc2626',6,.9-.4*u);}
+    const pass=reach>th+20;
+    s+=tx(1420,yt+20,pass?'熱穿過棉被':'熱被擋住',{s:28,w:700,c:pass?'#c92a2a':'#15803d'})+tx(1420,yt+56,pass?'散失多':'散失少',{s:26,c:pass?'#c92a2a':'#15803d'});
+    s+=tx(220,150,f>.6?'蓬鬆：空氣多 → 熱不易散失':(f<.3?'壓扁：空氣少 → 熱容易散失':'蓬鬆一點了…'),{s:36,w:700,c:f>.6?'#15803d':(f<.3?'#c92a2a':'#c2410c')});
+    s+=tx(1400,150,'○ 是棉被裡的空氣　紅箭頭＝散失的熱',{s:24,c:'#6d5d55',a:'end'});
+  }
+  $('#svg').innerHTML=s;
+}
+
+/* ================= ⑤ 課堂練習 ================= */
+const BK='改寫自課本';
+const SIX=['熱傳導','熱對流','熱輻射','三種都不是'];
+const Q0=[
+ {src:BK+'例題 5-4',ex:1,q:'寒冷的冬天晚上，穿淺色衣服比較不容易讓體溫流失，主要和哪一種熱的傳播有關？',o:SIX,a:2,e:'淺色物體不容易放出輻射，身體的熱比較不會以輻射的方式散掉。'},
+ {src:BK+'例題 5-4',ex:1,q:'夏天坐上被太陽曬過的鐵椅子，屁股馬上覺得很燙，主要是哪一種熱的傳播？',o:SIX,a:0,e:'身體直接碰到鐵椅，熱靠接觸傳過來，是熱傳導。'},
+ {src:BK+'例題 5-4',ex:1,q:'窯烤地瓜時，把燒得很燙的灰燼埋住地瓜，讓地瓜熟透，主要是哪一種熱的傳播？',o:SIX,a:0,e:'灰燼和地瓜直接接觸，熱靠接觸傳進地瓜，是熱傳導。'},
+ {src:BK+'例題 5-4',ex:1,q:'火災發生時，現場常會颳起強風，主要是哪一種熱的傳播造成的？',o:SIX,a:1,e:'著火處空氣變熱、密度變小而上升，四周的冷空氣流進來補充，形成強烈的對流。'},
+ {src:BK+'例題 5-4',ex:1,q:'太陽的熱穿過幾乎沒有物質的太空來到地球，這是哪一種熱的傳播？',o:SIX,a:2,e:'太空幾乎沒有介質，只有不需要介質的熱輻射能把熱傳過來。'},
+ {src:BK+'「想一想」',q:'探討活動中，若把酒精燈換成一大堆冰塊放在兩支溫度計中間，哪一支的溫度下降較快？',o:['包黑布的','包白布的','兩支一樣快','兩支都不會變'],a:0,e:'深色物體容易吸收輻射，也容易放出輻射，所以包黑布的降溫較快。'},
+ {src:BK+'科學 tell me why',q:'吃火鍋時，金屬湯匙在鍋裡放一陣子後，握把變得很燙。下列哪一種做法最能避免燙手？',o:['改用木湯匙，或用布包住再拿','把湯匙放得更深一點','改用更大的金屬湯匙','把火開更大'],a:0,e:'金屬導熱快；木頭和布都是不良導體，可以擋住熱。'},
+ {src:BK+'理化 In my life',q:'為什麼棉被愈蓬鬆，蓋起來愈保暖？',o:['裡面的空氣多，空氣不易傳熱','棉被變重了','棉被的顏色變深','蓬鬆的棉被會自己發熱'],a:0,e:'蓬鬆的棉被裡有很多不流動的空氣，空氣是熱的不良導體，體溫不易散失。'},
+ {src:BK+'探究提問',q:'夏天想讓房子少吸收一些太陽的熱，外牆漆成什麼顏色比較好？',o:['淺色','深色','黑色','顏色沒有影響'],a:0,e:'淺色物體不容易吸收輻射熱，房子比較不會變熱。'},
+ {src:BK+'探討活動',q:'用薄白布緊包錢幣，再拿點燃的線香放上去，白布卻沒有被燒破，主要原因是？',o:['錢幣很快把熱傳走，白布溫度升不高','線香的溫度太低','白布不會燃燒','錢幣會吸收線香的煙'],a:0,e:'錢幣是金屬，傳導能力好，迅速把熱傳開，白布的溫度到不了燒破的程度。'},
+ {src:BK+'探討活動',q:'試管裝水後從「上方」加熱，下列描述何者正確？',o:['很快沸騰，但試管底部的水溫變化不大','很晚才沸騰，整管水同時沸騰','完全不會沸騰','底部的水最先沸騰'],a:0,e:'加熱處以上的水少、很快沸騰；熱水在上方不會往下流，底部水溫變化不大。'},
+ {src:'自擬',q:'哪一種熱的傳播方式「不需要介質」？',o:SIX,a:2,e:'熱輻射不需要介質，在真空中也能傳播。'},
+ {src:'自擬',q:'液體和氣體內部，熱主要靠哪一種方式傳播？',o:SIX,a:1,e:'液體、氣體可以流動，主要靠對流傳熱。'},
+ {src:'自擬',q:'把鐵棒一端放進火裡，過一會兒另一端也變熱，這主要是哪一種熱的傳播？',o:SIX,a:0,e:'熱沿著鐵棒靠接觸一段一段傳過去，是熱傳導。'},
+ {src:'自擬',q:'下列哪一種物質是熱的良導體？',o:['銅','木頭','塑膠','保麗龍'],a:0,e:'大多數金屬是熱的良導體，銅是其中傳熱很好的一種。'},
+ {src:'自擬',q:'下列金屬中，哪一種的熱傳導能力最好？',o:['銀','鐵','鋁','鉛'],a:0,e:'課本提到：金屬中銀的傳導性最好，銅次之。'},
+ {src:'自擬',q:'鍋子的把手常用塑膠或木頭做成，主要原因是？',o:['它們是熱的不良導體，拿著不燙','它們比較便宜而已','它們傳熱很快','它們比較重'],a:0,e:'塑膠、木頭不易導熱，可以隔熱，避免燙手。'},
+ {src:'自擬',q:'冷氣機通常裝在牆壁高處，主要是因為？',o:['冷空氣密度大，會往下沉','冷空氣密度小，會往上升','高處比較安全而已','冷空氣不會流動'],a:0,e:'冷空氣密度較大會下沉，裝在高處，冷空氣才能往下讓整間房對流。'},
+ {src:'自擬',q:'電暖器放在地板附近效果較好，原因是？',o:['熱空氣密度小，會往上升','熱空氣密度大，會往下沉','地板比較冷','熱只能靠輻射傳播'],a:0,e:'熱空氣密度較小會上升，放在低處，熱空氣上升帶動整間房間的對流。'},
+ {src:'自擬',q:'燒開水時，壺底的水受熱後往上升，主要原因是？',o:['體積膨脹、密度變小','體積縮小、密度變大','水變重了','水的顏色改變'],a:0,e:'水受熱膨脹，密度變小就上浮；上方較冷、密度較大的水下沉，形成對流。'},
+ {src:'自擬',q:'燒開水時從壺底加熱，能讓整壺水都燒開，主要靠的是？',o:['熱對流','熱輻射','只有熱傳導','都不是'],a:0,e:'底部的熱水上升、冷水下沉，對流讓整壺水均勻受熱。'},
+ {src:'自擬',q:'太陽能熱水器上的集熱板常做成深色，主要是為了？',o:['多吸收輻射熱','少吸收輻射熱','比較好清洗','讓熱水比較快流出'],a:0,e:'深色物體容易吸收輻射，集熱板就能吸收較多陽光的熱。'},
+ {src:'自擬',q:'油罐車和儲油槽常漆成淺色，主要目的是？',o:['少吸收輻射熱，避免溫度太高','多吸收輻射熱','讓油比較快流動','增加熱傳導'],a:0,e:'淺色不容易吸收輻射熱，裡面的油溫度才不會升得太高。'},
+ {src:'自擬（補充）',q:'白天在海邊，近地面的風通常怎麼吹？',o:['從海吹向陸地（海風）','從陸地吹向海（陸風）','完全沒有風','由上往下直直吹'],a:0,e:'白天陸地升溫較快，陸地上的空氣上升，海面較涼的空氣流向陸地，形成海風。'},
+ {src:'自擬',q:'雙層玻璃杯裝熱飲，拿起來不太燙，主要原因是？',o:['兩層玻璃中間的空氣不易傳熱','玻璃是熱的良導體','熱飲會自己變冷','杯子比較重'],a:0,e:'中間的空氣是熱的不良導體，能阻擋熱傳到外層。'},
+ {src:'自擬（補充）',q:'保溫瓶的雙層瓶身中間抽成真空，主要可以防止哪一種熱的傳播？',o:['熱傳導','熱輻射','只防止光線','以上都不能防止'],a:0,e:'真空中沒有物質，熱無法以傳導的方式穿過夾層。'},
+ {src:'自擬（補充）',q:'保溫瓶夾層鍍上一層銀，主要是為了防止哪一種熱的傳播？',o:['熱輻射','熱傳導','熱對流','都不是'],a:0,e:'銀面像鏡子，可以把輻射熱反射回去。'},
+ {src:'自擬',q:'同一個物體，溫度升高時，它放出的輻射會怎麼變？',o:['變強','變弱','不變','先變強再消失'],a:0,e:'物體溫度愈高，輻射能力愈強。'},
+ {src:'自擬',q:'冬天早上，同樣放在戶外的鐵欄杆和木頭椅子，摸起來鐵欄杆比較冰，主要原因是？',o:['鐵導熱快，很快把手的熱帶走','鐵的溫度一定比較低','木頭會自己發熱','鐵是熱的不良導體'],a:0,e:'兩者溫度差不多，但鐵是良導體，把手上的熱很快傳走，所以摸起來比較冰。'},
+ {src:'自擬',q:'被壓扁的羽絨衣要恢復保暖效果，最好的做法是？',o:['拍一拍、甩一甩讓它蓬鬆','壓得更扁','泡在冷水裡','放進冰箱'],a:0,e:'讓羽毛蓬鬆，裡面就能留住更多空氣，保暖效果較好。'}];
+const Q=Q0.map((q,qi)=>{
+  let seed=qi*7919+13;const r=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  if(q.o===SIX)return {...q};   // 選項順序固定（傳導/對流/輻射）
+  const idx=q.o.map((_,i)=>i);for(let i=idx.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]];}
+  return {...q,o:idx.map(i=>q.o[i]),a:idx.indexOf(q.a)};
+});
+const NQ=Q.length, qa=Array(NQ).fill(null); let qi=0;
+function renderQ(){
+  const q=Q[qi],ans=qa[qi],L='ABCD';
+  $('#quiz').innerHTML=`<div class="qhead"><b>第 ${qi+1} / ${NQ} 題</b><span class="tag ${q.src.includes('課本')?'book':(q.src.includes('補充')?'sup':'')}">${q.src}</span>
+   <span class="qdots">${Q.map((_,i)=>`<i data-i="${i}" class="${i===qi?'cur':''} ${qa[i]==null?'':(qa[i]===Q[i].a?'ok':'no')}"></i>`).join('')}</span></div>
+   <div class="qtext">${q.q}</div>
+   <div class="opts">${q.o.map((t,i)=>`<button class="opt ${ans!=null?(i===q.a?'right':(i===ans?'wrong':'')):''}" data-o="${i}"><b>${L[i]}</b>${t}</button>`).join('')}</div>
+   <div class="expl ${ans!=null?'on':''}"><b>答案：${L[q.a]}</b>　${q.e}</div>
+   <div class="qnav"><button class="btn" data-a="prev" ${qi===0?'disabled':''}>上一題</button><button class="btn primary" data-a="next" ${qi===NQ-1?'disabled':''}>下一題</button>
+   <button class="btn" data-a="show">公布答案</button><button class="btn" data-a="reset">重新作答</button>
+   <span class="qscore">已作答 ${qa.filter(x=>x!=null).length}/${NQ}　答對 ${qa.filter((x,i)=>x===Q[i].a).length}</span></div>`;
+}
+$('#quiz').onclick=e=>{
+  const d=e.target.closest('.qdots i'); if(d){qi=+d.dataset.i;return renderQ();}
+  const o=e.target.closest('.opt'); if(o)return choose(+o.dataset.o);
+  const a=e.target.closest('[data-a]'); if(!a)return;
+  if(a.dataset.a==='prev')qi=Math.max(0,qi-1);
+  if(a.dataset.a==='next')qi=Math.min(NQ-1,qi+1);
+  if(a.dataset.a==='show'&&qa[qi]==null)return choose(Q[qi].a);
+  if(a.dataset.a==='reset'){qa.fill(null);qi=0;}
+  renderQ();
+};
+function choose(i){
+  if(qa[qi]!=null)return; qa[qi]=i;
+  if(Q.every((q,k)=>!q.ex||qa[k]!=null))tick('k7');
+  renderQ();
+}
+
+/* ================= 動畫迴圈、鍵盤 ================= */
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(.05,(now-last)/1000); last=now;
+  if(tab!=='E'){
+    if(PL.play){PL.p=Math.min(1,PL.p+dt/PL.dur); if(PL.p>=1){PL.play=false;updP();}}
+    if(PL.dur&&PL.p>=1&&!PL.ended){PL.ended=true;PL.onEnd&&PL.onEnd();}
+    if(PL.cap0){const want=PL.p>=1&&PL.dur?PL.cap1:PL.cap0; if(want!==PL.cur){setCap(want);PL.cur=want;}}
+    if(tab==='A')renderA(now); if(tab==='B')renderB(now); if(tab==='C')renderC(now); if(tab==='D')renderD(now,dt);
+  }
+  requestAnimationFrame(loop);
+}
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT')return;
+  if(tab==='E'){
+    if(e.key==='ArrowRight'){qi=Math.min(NQ-1,qi+1);renderQ();}
+    if(e.key==='ArrowLeft'){qi=Math.max(0,qi-1);renderQ();}
+    if(['1','2','3','4'].includes(e.key))choose(+e.key-1);
+    return;
+  }
+  if(e.key==='ArrowRight')go(step[tab]+1);
+  if(e.key==='ArrowLeft')go(step[tab]-1);
+});
+renderCk(); setTab('A'); requestAnimationFrame(loop);
+</script>
+</body>
+</html>

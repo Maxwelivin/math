@@ -343,38 +343,46 @@ function renderA(now){
 }
 
 /* ================= ② 熱對流 ================= */
-const TB={L:{cx:540,hc:29,tb:.8,yb:745},R:{cx:1060,hc:9,tb:.3}};
-const WT=333,WB=760,NC=30,CH=(WB-WT)/NC;
+const TG={L:{bx:620,by:644,hp:null},R:{bx:1250,by:794,hp:-150}};
+const TL=470,TR=40,SW=-320,ROT=-30,CA=Math.cos(ROT*Math.PI/180),SA=Math.sin(ROT*Math.PI/180);
+const WT=0,NC=30;
+const tfB=g=>`translate(${g.bx} ${g.by}) rotate(${ROT})`;
+const geoB=side=>{const g=TG[side],ys=g.by+CA*SW,yb=g.by+TR+2,hpY=g.hp==null?null:g.by+CA*g.hp;return {g,ys,yb,hpY,CHh:(yb-ys)/NC,ihp:g.hp==null?null:Math.round((hpY-ys)/(yb-ys)*(NC-1))};};
+const axX=(g,wy)=>g.bx-SA*(wy-g.by)/CA;
 function tempsB(side,tau){
   const T=[];
   if(side==='L'){const u=clamp(tau/.8,0,1);for(let i=0;i<NC;i++)T.push(Math.min(100,25+75*u+4*(i/(NC-1))*(1-u)*u*3));}
-  else{const u=clamp(tau/.3,0,1),top=25+75*u,bot=25+6*tau;for(let i=0;i<NC;i++)T.push(i<=9?top:bot+(top-bot)*Math.exp(-(i-9)/1.6));}
+  else{const {ihp}=geoB('R'),u=clamp(tau/.3,0,1),top=25+75*u,bot=25+6*tau,lam=.4+2.6*tau;for(let i=0;i<NC;i++)T.push(i<=ihp?top:bot+(top-bot)*Math.exp(-(i-ihp)/lam));}
   return T;
 }
+const condB=tau=>{const {ihp}=geoB('R'),u=clamp(tau/.3,0,1),top=25+75*u,bot=25+6*tau,lam=.4+2.6*tau;return Math.min(NC-1,ihp+lam*Math.log(Math.max(1.01,(top-bot)/6)));};
 const BITS=[...Array(16)].map((_,i)=>({x:((i*37)%70)/70,ph:i*0.83,lane:.45+((i*53)%50)/100,s:i%2?1:-1,c:['#e11d48','#16a34a','#f59e0b','#2563eb'][i%4],r:(i*47)%180}));
-function tubePath(cx){return `M${cx-45} 150 L${cx-45} 715 A45 45 0 0 0 ${cx+45} 715 L${cx+45} 150`;}
-function tube(cx,tau,side,now){
-  const T=tempsB(side,tau),tb=TB[side].tb,boil=tau>=tb,b=clamp((tau-tb)/.06,0,1);
-  let s=`<defs><clipPath id="cp${side}"><path d="${tubePath(cx)}Z"/></clipPath></defs><g clip-path="url(#cp${side})">`;
-  for(let i=0;i<NC;i++)s+=`<rect x="${cx-50}" y="${WT+i*CH}" width="100" height="${CH+1}" fill="${wc(T[i])}"/>`;
-  const yt=345,yb=side==='L'?740:475,ym=(yt+yb)/2;
-  if(boil){for(let k=0;k<9;k++){const H=yb-yt,y=yb-((now/1000*140+k*61)%H),x=cx+((k*29)%60)-30;s+=`<circle cx="${x}" cy="${y}" r="${5+(k%3)*2}" fill="none" stroke="#fff" stroke-width="3" opacity=".85"/>`;}}
+function tubePath(){return `M${-TR} ${-TL} L${-TR} 0 A${TR} ${TR} 0 0 0 ${TR} 0 L${TR} ${-TL}`;}
+function tube(side,tau,now,cond=false){
+  const G=geoB(side),{g,ys,CHh}=G,T=tempsB(side,tau),tb=side==='L'?.8:.3,boil=tau>=tb,b=clamp((tau-tb)/.06,0,1),tf=tfB(g);
+  let s=`<defs><clipPath id="cp${side}"><path transform="${tf}" d="${tubePath()}Z"/></clipPath></defs><g clip-path="url(#cp${side})">`;
+  for(let i=0;i<NC;i++)s+=`<rect x="${g.bx-420}" y="${ys+i*CHh}" width="840" height="${CHh+1}" fill="${wc(T[i])}"/>`;
+  if(cond){const iF=condB(tau);for(let i=G.ihp+1;i<=Math.floor(iF);i++)s+=`<line x1="${g.bx-420}" y1="${ys+i*CHh}" x2="${g.bx+420}" y2="${ys+i*CHh}" stroke="#fff" stroke-width="2" opacity=".8"/>`;}
+  s+=`<g transform="${tf}">`;
+  const yt=-290,yb=side==='L'?25:g.hp-12,ym=(yt+yb)/2;
+  if(boil){for(let k=0;k<9;k++){const H=yb-yt,y=yb-((now/1000*140+k*61)%H),x=((k*29)%60)-30;s+=`<circle cx="${x}" cy="${y}" r="${5+(k%3)*2}" fill="none" stroke="#fff" stroke-width="3" opacity=".85"/>`;}}
   BITS.forEach(q=>{
-    const sx=cx-36+q.x*72,sy=WT+6+3*Math.sin(now/400+q.ph);
-    const ph=q.ph*2+now/1000*1.7,hh=(yb-yt)/2*q.lane,lx=cx+q.s*(5+30*q.lane*(1-Math.cos(ph))/2),ly=ym-hh*Math.sin(ph);
+    const sx=-36+q.x*72,sy=SW-SA*sx/CA+7+3*Math.sin(now/400+q.ph);
+    const ph=q.ph*2+now/1000*1.7,hh=(yb-yt)/2*q.lane,lx=q.s*(5+30*q.lane*(1-Math.cos(ph))/2),ly=ym-hh*Math.sin(ph);
     const x=sx+(lx-sx)*b,y=sy+(ly-sy)*b;
     s+=`<rect x="${x-6}" y="${y-4}" width="12" height="8" fill="${q.c}" transform="rotate(${q.r+now/20*b} ${x} ${y})"/>`;
   });
-  s+=`</g><path d="${tubePath(cx)}" fill="none" stroke="#64748b" stroke-width="5"/><ellipse cx="${cx}" cy="150" rx="47" ry="8" fill="none" stroke="#64748b" stroke-width="4"/>`;
-  return {s,T,boil};
+  s+=`</g></g><g transform="${tf}"><path d="${tubePath()}" fill="none" stroke="#64748b" stroke-width="5"/><ellipse cx="0" cy="${-TL}" rx="${TR+2}" ry="7" fill="none" stroke="#64748b" stroke-width="4"/>`+
+     `<rect x="${-TR-180}" y="${-TL+38}" width="174" height="16" rx="6" fill="#a16207"/><rect x="${-TR-8}" y="${-TL+32}" width="${2*TR+16}" height="28" rx="6" fill="none" stroke="#475569" stroke-width="6"/></g>`;
+  return {s,T,boil,G};
 }
 const B={mode:'c',day:true,seen:new Set()};
 function enterB(n){
   if(n===0)setPlay(0,'','探討活動 5-3 ②：兩支相同的試管各裝約七分滿的水，撒進一些碎色紙；一支從<b>底部</b>加熱，另一支從<b>上方</b>加熱，用相同的酒精燈同時開始。');
   if(n===1)setPlay(0,'','想一想：同時開始加熱，<b>哪一支先沸騰</b>？沸騰的時候，摸兩支試管的<b>底部</b>，會一樣燙嗎？');
-  if(n===2)setPlay(14,'開始加熱','按「開始加熱」，注意兩支試管的水溫和色紙。','<b>上方加熱</b>的先沸騰，但底部水溫幾乎沒變；<b>底部加熱</b>的比較晚沸騰，但整支試管的水都沸騰了。色紙告訴我們：水在流動。',()=>exDone('B'));
+  if(n===2)setPlay(14,'開始加熱','按「開始加熱」，注意兩支試管的水溫和色紙。','<b>上方加熱</b>的先沸騰，但加熱處以下只靠<b>傳導</b>慢慢往下，底部水溫幾乎沒變；<b>底部加熱</b>的比較晚沸騰，但整支試管的水都沸騰了。色紙告訴我們：水在流動。',()=>exDone('B'));
   if(n===3){setPlay(0,'','底部的水受熱 → <b>體積膨脹、密度變小 → 往上浮</b>；上面較冷的水密度較大 → <b>往下沉</b>。水這樣循環流動，把熱帶到整支試管。這叫<b>熱對流</b>，發生在<b>液體和氣體</b>裡。');tick('k4');}
-  if(n===4)setPlay(0,'','從上方加熱：熱水本來就在上面，<b>不會往下流</b>，熱帶不到底部。加熱處以上的水量少，很快就沸騰，但底部的水溫變化不大。');
+  if(n===4)setPlay(0,'','從上方加熱：加熱處以上的水量少，靠<b>對流</b>很快沸騰；熱水<b>不會往下流</b>，加熱處以下只能靠<b>傳導</b>一層一層往下，水傳熱很慢，所以底部一直不太熱。');
   if(n===5){setPlay(0,'',null,null,null,`<button class="btn" data-act="bmode" data-m="c">❄ 冷氣（裝在高處）</button><button class="btn" data-act="bmode" data-m="h">🔥 暖氣（放在低處）</button>`);setB(B.mode);}
   if(n===6){setPlay(0,'',null,null,null,`<button class="btn" data-act="bday" data-d="1">☀ 白天</button><button class="btn" data-act="bday" data-d="0">🌙 晚上</button>`);setDay(B.day);}
 }
@@ -392,28 +400,32 @@ function loopParts(cx,cy,a,b,n,dir,ph0,now,colFn,r=9){
 function renderB(now){
   const n=step.B; let s='';
   if(n<=4){
-    const tau=n<=1?0:(n===2?PL.p:1);
-    const L=tube(540,tau,'L',now),R=tube(1060,tau,'R',now);
+    const tau=n<=1?0:(n===2?PL.p:1),cond=(n===2&&tau>.03)||n===4;
+    const L=tube('L',tau,now),R=tube('R',tau,now,cond),gL=TG.L,gR=TG.R;
     const dimL=n===4?.25:1,dimR=n===3?.25:1;
-    s+=`<g opacity="${dimL}">`+tx(540,110,'從底部加熱',{s:34,w:700,a:'middle'})+L.s+lamp(540,792,now,42,0,true,.8)+'</g>';
-    s+=`<g opacity="${dimR}">`+tx(1060,110,'從上方加熱',{s:34,w:700,a:'middle'})+R.s+`<rect x="1105" y="625" width="110" height="255" rx="8" fill="#cbd5e1"/>`+tx(1160,760,'墊高',{s:24,c:'#475569',a:'middle'})+lamp(1160,540,now,78,-50,true,.85)+'</g>';
+    s+=`<rect x="250" y="850" width="1150" height="10" rx="4" fill="#d6c4b4"/>`;
+    s+=`<g opacity="${dimL}">`+tx(385,185,'從底部加熱',{s:34,w:700,a:'middle'})+L.s+lamp(620,746,now,55,0,true,1)+'</g>';
+    s+=`<g opacity="${dimR}">`+tx(1015,335,'從上方加熱',{s:34,w:700,a:'middle'})+R.s+lamp(1140,746,now,55,0,true,1)+'</g>';
     if(n>=2){
-      const rd=(x,a,T,lab,y)=>tx(x,y,`${lab} ${Math.round(T)}℃`,{s:30,w:700,a,c:T>95?'#c92a2a':'#1f2937'});
-      s+=`<g opacity="${dimL}">`+rd(470,'end',L.T[0],'上層',370)+rd(470,'end',L.T[NC-1],'底部',735)+'</g>';
-      s+=`<g opacity="${dimR}">`+rd(1235,'start',R.T[0],'上層',370)+rd(1235,'start',R.T[NC-1],'底部',735)+'</g>';
-      if(L.boil)s+=`<g opacity="${dimL}">`+tx(470,300,'沸騰！',{s:34,c:'#c92a2a',w:700,a:'end'})+'</g>';
-      if(R.boil)s+=`<g opacity="${dimR}">`+tx(1235,300,'沸騰！',{s:34,c:'#c92a2a',w:700})+'</g>';
+      const rd=(x,T,lab,y)=>tx(x,y,`${lab} ${Math.round(T)}℃`,{s:30,w:700,c:T>95?'#c92a2a':'#1f2937'});
+      const lab=(o,g,dim,side)=>{const tX=g.bx-90,tY=o.G.ys+10;let r=`<g opacity="${dim}">`+rd(tX,o.T[0],'上層',tY)+rd(g.bx+75,o.T[NC-1],'底部',o.G.yb-14);if(o.boil)r+=tx(tX,tY-46,'沸騰！',{s:34,c:'#c92a2a',w:700});return r+'</g>';};
+      s+=lab(L,gL,dimL)+lab(R,gR,dimR);
+    }
+    if(cond){
+      const G=R.G,fy=G.ys+(condB(tau)+.5)*G.CHh,ax=axX(gR,fy);
+      s+=`<g opacity="${dimR}">`+arrow(ax,fy-34,ax,fy+14,'#ea580c',5)+tx(Math.min(ax-95,1068),fy+4,'傳導：一層傳一層',{s:26,c:'#c2410c',w:700,a:'end'})+tx(Math.min(ax-95,1068),fy+36,'（水傳熱很慢）',{s:22,c:'#c2410c',a:'end'})+'</g>';
     }
     if(n===3){
-      s+=arrow(540,720,540,380,'#dc2626',9)+arrow(505,385,505,700,'#2563eb',6)+arrow(575,385,575,700,'#2563eb',6);
-      s+=card(640,300,330,330,'#fca5a5')+tx(660,360,'熱的水',{s:30,c:'#dc2626',w:700})+tx(660,400,'膨脹、密度變小',{s:28})+tx(660,438,'→ 上浮',{s:28,c:'#dc2626',w:700});
-      s+=tx(660,500,'冷的水',{s:30,c:'#2563eb',w:700})+tx(660,540,'密度較大',{s:28})+tx(660,578,'→ 下沉',{s:28,c:'#2563eb',w:700});
+      s+=`<g transform="${tfB(gL)}">`+arrow(0,15,0,-280,'#dc2626',9)+arrow(-24,-275,-24,0,'#2563eb',6)+arrow(24,-275,24,0,'#2563eb',6)+'</g>';
+      s+=card(40,450,300,330,'#fca5a5')+tx(60,510,'熱的水',{s:30,c:'#dc2626',w:700})+tx(60,550,'膨脹、密度變小',{s:28})+tx(60,588,'→ 上浮',{s:28,c:'#dc2626',w:700});
+      s+=tx(60,650,'冷的水',{s:30,c:'#2563eb',w:700})+tx(60,690,'密度較大',{s:28})+tx(60,728,'→ 下沉',{s:28,c:'#2563eb',w:700});
     }
     if(n===4){
-      s+=arrow(1060,470,1060,360,'#dc2626',8)+arrow(1028,365,1028,465,'#2563eb',5)+arrow(1092,365,1092,465,'#2563eb',5);
-      s+=`<line x1="1000" y1="485" x2="1120" y2="485" stroke="#475569" stroke-width="3" stroke-dasharray="8 6"/>`;
-      s+=card(630,300,340,360,'#93c5fd')+tx(650,355,'加熱處以上',{s:30,c:'#dc2626',w:700})+tx(650,395,'水少 → 很快沸騰',{s:28});
-      s+=tx(650,470,'加熱處以下',{s:30,c:'#2563eb',w:700})+tx(650,510,'熱水不會往下流',{s:28})+tx(650,550,'→ 底部不太熱',{s:28,c:'#2563eb',w:700});
+      const hy=R.G.hpY,hx=axX(gR,hy);
+      s+=`<g transform="${tfB(gR)}">`+arrow(0,-196,0,-286,'#dc2626',8)+arrow(-24,-282,-24,-200,'#2563eb',5)+arrow(24,-282,24,-200,'#2563eb',5)+'</g>';
+      s+=`<line x1="${hx-75}" y1="${hy}" x2="${hx+75}" y2="${hy}" stroke="#475569" stroke-width="3" stroke-dasharray="8 6"/>`;
+      s+=card(1195,20,390,410,'#93c5fd')+tx(1215,75,'加熱處以上',{s:30,c:'#dc2626',w:700})+tx(1215,115,'水少 → 很快沸騰',{s:28})+tx(1215,153,'（對流）',{s:28,c:'#dc2626'});
+      s+=tx(1215,220,'加熱處以下',{s:30,c:'#2563eb',w:700})+tx(1215,260,'熱水不會往下流',{s:28})+tx(1215,298,'只能靠傳導慢慢往下',{s:28,c:'#c2410c',w:700})+tx(1215,336,'水傳熱很慢',{s:28})+tx(1215,374,'→ 底部不太熱',{s:28,c:'#2563eb',w:700});
     }
   }
   if(n===5){

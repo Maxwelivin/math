@@ -130,7 +130,7 @@ const TABS={
  A:{n:'熱脹冷縮',s:'體積 p.139',steps:['粒子間距','脹縮程度','生活應用']},
  B:{n:'水的 4℃',s:'體積 p.139',steps:['16℃ → 4℃','4℃ → 0℃','結論']},
  C:{n:'三態變化與吸放熱',s:'狀態 p.140',steps:['吸熱的變化','放熱的變化','昇華與凝華']},
- D:{n:'水的加熱曲線',s:'狀態 p.140–141',steps:['裝置','加熱','想一想','結論','反過來冷卻']},
+ D:{n:'水的加熱曲線',s:'狀態 p.140–141',steps:['裝置','加熱','想一想','分段加熱','結論','反過來冷卻']},
  E:{n:'課堂練習',s:'30 題'}};
 let tab='A'; const step={A:0,B:0,C:0,D:0};
 $('#tabs').innerHTML=Object.keys(TABS).map(k=>`<button role="tab" data-t="${k}" aria-selected="false">${TABS[k].n}<small>${TABS[k].s}</small></button>`).join('');
@@ -389,7 +389,7 @@ const TMAX=19.5,SEGC={a:'#ea580c',b:'#7c3aed',c:'#ea580c',d:'#7c3aed',e:'#ea580c
 const segAt=t=>{for(const s of SEG)if(t<=s[2])return s;return SEG[4];};
 const segU=t=>{const s=segAt(t);return clamp((t-s[1])/(s[2]-s[1]),0,1);};
 const tempAt=t=>{const s=segAt(t);return s[3]+(s[4]-s[3])*segU(t);};
-const D={t:0,dir:0,last:performance.now(),ph:0,fb:false};
+const D={t:0,dir:0,last:performance.now(),ph:0,fb:false,stop:null,ck:''};
 const fbBtn=()=>`<button class="btn ${D.fb?'primary':''}" onclick="D.fb=!D.fb;this.classList.toggle('primary',D.fb)">分子間作用力（補充）</button>`;
 const PN=30,PW=360,PH=430;
 const prs=(()=>{let a=[...Array(PN).keys()],seed=7;const r=()=>(seed=(seed*16807)%2147483647)/2147483647;for(let i=PN-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;})();
@@ -410,24 +410,33 @@ function stepP(dt,now){
     }
   });
 }
-function slD(){return `<span class="lbl">時間</span><input type="range" min="0" max="${TMAX}" step="0.01" value="${D.t.toFixed(2)}" id="dSl" oninput="D.dir=0;D.t=+this.value;updBtn()">`;}
-function updBtn(){const b=$('#dPlay'); if(b)b.textContent=D.dir>0?'⏸ 暫停':'🔥 加熱';const c=$('#dCool'); if(c)c.textContent=D.dir<0?'⏸ 暫停':'❄️ 冷卻';}
+function slD(){return `<span class="lbl">時間</span><input type="range" min="0" max="${TMAX}" step="0.01" value="${D.t.toFixed(2)}" id="dSl" oninput="D.dir=0;D.stop=null;D.t=+this.value;updBtn()">`;}
+function updBtn(){const nx=$('#dNext'); if(nx){nx.textContent=D.dir>0?'⏸ 暫停':'▶ 加熱下一段';nx.disabled=D.t>=TMAX-0.001&&D.dir===0;}
+  const b=$('#dPlay'); if(b)b.textContent=D.dir>0?'⏸ 暫停':'🔥 加熱';const c=$('#dCool'); if(c)c.textContent=D.dir<0?'⏸ 暫停':'❄️ 冷卻';}
+function nextD(){
+  if(D.dir>0){D.dir=0;D.stop=null;return updBtn();}
+  if(D.t>=TMAX-0.001)return;
+  D.stop=SEG.map(g=>g[2]).find(e=>e>D.t+0.005)||TMAX; D.dir=1; updBtn();
+}
 function playD(d){D.dir=D.dir===d?0:d;if(D.dir>0&&D.t>=TMAX)D.t=0;if(D.dir<0&&D.t<=0)D.t=TMAX;updBtn();}
 function enterD(n){
-  D.dir=0;
+  D.dir=0;D.stop=null;D.ck='';
   if(n===0)D.t=0;
   if(n===1){D.t=0;}
   if(n===2&&D.t<TMAX-0.001)D.t=TMAX;
-  if(n===4&&D.t<TMAX-0.001)D.t=TMAX;
-  if(n===3){tick('d1');tick('d2');}
+  if(n===3)D.t=0;
+  if(n>=4&&D.t<TMAX-0.001)D.t=TMAX;
+  if(n===4){tick('d1');tick('d2');}
   if(n===0)setCtrl('');
   if(n===1)setCtrl(`<button class="btn primary" id="dPlay" onclick="playD(1)">🔥 加熱</button><button class="btn" onclick="D.dir=0;D.t=0;updBtn()">↺ 重來</button>${slD()}${fbBtn()}`);
-  if(n===2||n===3)setCtrl(slD()+fbBtn());
-  if(n===4)setCtrl(`<button class="btn primary" id="dCool" onclick="playD(-1)">❄️ 冷卻</button><button class="btn" id="dPlay" onclick="playD(1)">🔥 加熱</button>${slD()}${fbBtn()}`);
+  if(n===2||n===4)setCtrl(slD()+fbBtn());
+  if(n===3){setCtrl(`<button class="btn primary" id="dNext" onclick="nextD()">▶ 加熱下一段</button><button class="btn" onclick="D.dir=0;D.stop=null;D.t=0;updBtn()">↺ 重來</button>${slD()}${fbBtn()}`);updBtn();}
+  if(n===5)setCtrl(`<button class="btn primary" id="dCool" onclick="playD(-1)">❄️ 冷卻</button><button class="btn" id="dPlay" onclick="playD(1)">🔥 加熱</button>${slD()}${fbBtn()}`);
   setCap([
    `<b>裝置</b>：燒杯裡放著 −20℃ 的冰塊，用穩定的熱源持續加熱，一邊讀溫度，一邊畫「加熱時間—溫度」圖。右下角是水分子的示意。`,
    `<b>加熱</b>：按「加熱」，同時看溫度計、燒杯裡的樣子、水分子，以及圖上的線怎麼走。`,
    `<b>想一想</b>：這段時間裡，水一直在吸收熱量。圖上的溫度是不是一直在上升？有沒有哪幾段不是？`,
+   `<b>分段加熱</b>：按「加熱下一段」，每次只加熱一段，停下來看這一段發生什麼事。`,
    `<b>結論</b>：吸收熱量，溫度<b>不一定</b>上升。<b>b 熔化</b>、<b>d 沸騰</b>時持續吸熱，溫度卻不變（<b>熔點 0℃</b>、<b>沸點 100℃</b>），熱量用在改變狀態；a、c、e 吸熱，溫度才上升。`,
    `<b>反過來冷卻</b>：放出熱量。水蒸氣在 100℃ 凝結（<b>凝結點＝沸點</b>），水在 0℃ 凝固（<b>凝固點＝熔點</b>），這兩段溫度也維持不變。`][n]);
 }
@@ -464,7 +473,7 @@ function renderD(now){
   s+=`<line x1="930" y1="100" x2="930" y2="780" stroke="#475569" stroke-width="4"/><line x1="930" y1="780" x2="1560" y2="780" stroke="#475569" stroke-width="4"/>`;
   s+=tx(930,76,'溫度（℃）',{s:26,w:700,c:'#475569',a:'middle'})+tx(1560,818,'加熱時間 →',{s:26,a:'end',c:'#64748b'});
   for(const Tt of [0,100]){s+=`<line x1="920" y1="${gy(Tt)}" x2="1560" y2="${gy(Tt)}" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="8 6"/>`+tx(912,gy(Tt)+9,Tt,{s:28,a:'end',c:'#475569',w:700});}
-  const full=n>=2;
+  const full=n>=2&&n!==3;
   for(const sg of SEG){
     const t1=full?sg[2]:Math.min(sg[2],D.t); if(t1<=sg[1])continue;
     const T1=sg[3]+(sg[4]-sg[3])*(t1-sg[1])/(sg[2]-sg[1]);
@@ -472,17 +481,19 @@ function renderD(now){
   }
   s+=`<circle cx="${gx(D.t)}" cy="${gy(T)}" r="13" fill="#fff" stroke="#1f2937" stroke-width="5"/>`;
   if(n>=3){
-    const nms=n===3?{b:'熔點 0℃',d:'沸點 100℃'}:{b:'凝固點 0℃',d:'凝結點 100℃'};
+    const sh=sg=>n>=4||D.t>=sg[2]-0.001;
+    const nms=n<=4?{b:'熔點 0℃',d:'沸點 100℃'}:{b:'凝固點 0℃',d:'凝結點 100℃'};
     const st={a:'固態',b:'固液共存',c:'液態',d:'液氣共存',e:'氣態'};
     for(const sg of SEG){
+      if(!sh(sg))continue;
       const xm=(gx(sg[1])+gx(sg[2]))/2,ym=(gy(sg[3])+gy(sg[4]))/2;
       const off=sg[0]==='c'?[-44,-8]:(sg[0]==='a'?[0,-60]:(sg[0]==='e'?[-34,-18]:[0,-40]));
       s+=`<circle cx="${xm+off[0]}" cy="${ym+off[1]-4}" r="22" fill="#fff" stroke="${SEGC[sg[0]]}" stroke-width="4"/>`+tx(xm+off[0],ym+off[1]+6,sg[0],{s:28,w:700,a:'middle',c:SEGC[sg[0]]});
       s+=tx(sg[0]==='e'?1560:(sg[0]==='a'?932:xm),866,st[sg[0]],{s:24,a:sg[0]==='e'?'end':(sg[0]==='a'?'start':'middle'),w:700,c:'#334155'});
     }
-    s+=tx(gx(5.5)+16,gy(0)+46,nms.b,{s:30,w:700,c:'#7c3aed'});
-    s+=tx((gx(11.5)+gx(17.5))/2,gy(100)-112,nms.d,{s:30,w:700,a:'middle',c:'#7c3aed'});
-    s+=tx(1000,150,n===3?'吸收熱量 →':'← 放出熱量',{s:34,w:700,c:n===3?'#dc2626':'#0284c7'});
+    if(sh(SEG[1]))s+=tx(gx(5.5)+16,gy(0)+46,nms.b,{s:30,w:700,c:'#7c3aed'});
+    if(sh(SEG[3]))s+=tx((gx(11.5)+gx(17.5))/2,gy(100)-112,nms.d,{s:30,w:700,a:'middle',c:'#7c3aed'});
+    s+=tx(1000,150,n<=4?'吸收熱量 →':'← 放出熱量',{s:34,w:700,c:n<=4?'#dc2626':'#0284c7'});
   }
   $('#svg').innerHTML=s;
 }
@@ -585,8 +596,19 @@ function loop(now){
   if(tab==='D'){
     if(D.dir!==0){
       D.t+=D.dir*dt*TMAX/24;
+      if(D.stop!=null&&D.t>=D.stop){D.t=D.stop;D.dir=0;D.stop=null;updBtn();}
       if(D.t>=TMAX){D.t=TMAX;D.dir=0;updBtn();} if(D.t<=0){D.t=0;D.dir=0;updBtn();}
       const sl=$('#dSl'); if(sl)sl.value=D.t.toFixed(2);
+    }
+    if(step.D===3){
+      const sg=SEG.find(g=>Math.abs(g[2]-D.t)<0.01),key=D.dir>0?'run':(D.t<0.01?'0':(sg?sg[0]:'mid'));
+      if(key!==D.ck){D.ck=key;setCap({run:'<b>加熱中</b>…到這一段結束會自動停下來。',0:'<b>分段加熱</b>：按「加熱下一段」，每次只加熱一段，停下來看這一段發生什麼事。',
+        a:'<b>a 段</b>：固態冰吸收熱量，<b>溫度上升</b>，一直升到 0℃（熔點）。',
+        b:'<b>b 段</b>：冰開始熔化，水還在吸熱，但<b>溫度維持 0℃ 不變</b>，固態與液態共存。',
+        c:'<b>c 段</b>：冰全部熔化成水，繼續吸熱，<b>溫度又上升</b>，一直升到 100℃（沸點）。',
+        d:'<b>d 段</b>：水沸騰，持續吸熱，但<b>溫度維持 100℃ 不變</b>，液態與氣態共存。',
+        e:'<b>e 段</b>：水全部變成水蒸氣，繼續吸熱，<b>溫度又上升</b>。',
+        mid:'拖曳時間或按「加熱下一段」。'}[key]);}
     }
     stepP(dt,now); renderD(now);
   }

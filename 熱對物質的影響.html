@@ -85,6 +85,7 @@ svg.stage{width:100%;height:100%;display:block;user-select:none}
 .rec td{border:1px solid var(--line);padding:.1rem 0;height:1.6rem;font-variant-numeric:tabular-nums}
 .rec tr:first-child td{background:var(--bg);font-weight:700;color:var(--muted)}
 .rec td.cur{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:700}
+.rec td.sg{font-weight:700;font-size:1.05rem;background:#fff}
 .rec td.pl{color:#7c3aed;font-weight:700}
 </style>
 </head>
@@ -631,7 +632,13 @@ function loop(now){
       for(let k=0;k<=19;k++)if(D.t>=k-1e-6)last=k;
       for(let k=0;k<=19;k++){const T1=tempAt(k),ok=k<=last,sg=segAt(k)[0],pl=n>=4&&ok&&(sg==='b'||sg==='d')&&Math.abs(T1-(sg==='b'?0:100))<1e-6;
         r1+=`<td>${k}</td>`;r2+=`<td class="${ok&&k===last?'cur':''} ${pl?'pl':''}">${ok?T1.toFixed(1):''}</td>`;}
-      const h='<table>'+r1+'</tr>'+r2+'</tr></table>'; if(h!==D.rk){D.rk=h;$('#rec').innerHTML=h;}
+      let r3='';
+      if(n>=3){r3='<tr><th>區間</th>';
+        for(const [g,c0,c1] of [['a',0,1],['b',2,5],['c',6,11],['d',12,17],['e',18,19]]){
+          const sgd=SEG.find(x=>x[0]===g),show=n>=4||D.t>=sgd[2]-0.001;
+          r3+=`<td class="sg" colspan="${c1-c0+1}" style="${show?`color:${SEGC[g]};border-color:${SEGC[g]}`:''}">${show?g+' 段':''}</td>`;}
+        r3+='</tr>';}
+      const h='<table>'+r1+'</tr>'+r2+'</tr>'+r3+'</table>'; if(h!==D.rk){D.rk=h;$('#rec').innerHTML=h;}
     }}
     stepP(dt,now); renderD(now);
   }

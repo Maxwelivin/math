@@ -126,7 +126,7 @@ const EX=new Set(); function exDone(k){EX.add(k); if(EX.size>=3)tick('k2');}
 
 /* ================= 分頁與步驟 ================= */
 const TABS={
- A:{n:'熱傳導',s:'p.143–144',steps:['直接燙白布','包住錢幣','打開摸錢幣','良導體與不良導體','火鍋湯匙','生活應用']},
+ A:{n:'熱傳導',s:'p.143–144',steps:['直接燙白布','包住錢幣','打開摸錢幣','為什麼燒不破？','良導體與不良導體','火鍋湯匙','生活應用']},
  B:{n:'熱對流',s:'p.143・p.145',steps:['裝置','想一想','加熱觀察','為什麼：底部加熱','為什麼：上方加熱','冷氣與暖氣','海陸風（補充）']},
  M:{n:'微觀：傳導 vs 對流',s:'粒子怎麼傳熱',steps:['鐵棒室溫','加熱一端','碰撞傳遞','追蹤鐵粒子','水的室溫','底部加熱','上升碰撞','追蹤水分子','兩者對照']},
  C:{n:'熱輻射',s:'p.143・p.146',steps:['裝置','加熱 3 分鐘','為什麼','想一想：換成冰塊','揭曉','生活應用']},
@@ -214,9 +214,10 @@ function enterA(n){
   if(n===0)setPlay(6,'開始燙白布','探討活動 5-3 ①：把點燃的線香<b>直接</b>放在薄白布上，會怎麼樣？按「開始」觀察。','線香很燙，白布很快就被<b>燒出一個洞</b>。',()=>{});
   if(n===1)setPlay(6,'開始燙白布','換一種做法：用薄白布<b>緊緊包住一枚錢幣</b>，線香放在錢幣上方的白布。這次白布還會破嗎？','白布<b>沒有被燒破</b>，只留下一點焦黃。下一步：打開白布，摸摸錢幣。',()=>exDone('A'));
   if(n===2){setPlay(0,'','打開白布摸錢幣：<b>錢幣很燙</b>！線香的熱靠接觸傳給錢幣，錢幣很快把熱<b>往四周傳開</b>，白布溫度升不到會燒破的程度。這種靠接觸傳熱的方式叫<b>熱傳導</b>。');PL.p=1;}
-  if(n===3)setPlay(10,'開始加熱','四根材料的左端都貼著熱源，看熱沿著材料傳過去的快慢（快慢為示意）。','金屬傳熱快，是<b>熱的良導體</b>（<b>銀</b>最好，<b>銅</b>次之）；木頭、塑膠傳熱很慢，是<b>熱的不良導體</b>。不流動的空氣也不容易傳熱。',()=>tick('k3'));
-  if(n===4)setPlay(8,'放一段時間','想一想：吃火鍋時，<b>金屬湯匙</b>和<b>木湯匙</b>都在鍋裡放了一段時間，伸手去拿，哪一支會燙手？','金屬導熱快，熱從湯一路傳到握把 → <b>燙手</b>；木頭導熱慢 → 握把不燙。舀湯可以改用<b>木湯匙</b>，或用布包著金屬湯匙再拿。');
-  if(n===5)setPlay(0,'','廚房裡的熱傳導：鍋身用<b>金屬</b>（良導體），食物熱得快；把手用<b>塑膠</b>（不良導體），不燙手；雙層玻璃杯中間的<b>空氣</b>不易導熱，拿著不燙。');
+  if(n===3)setPlay(10,'開始加熱','同樣的線香、同樣多的熱（<b>橘點＝熱</b>）。a 只有白布，b 白布下有錢幣。按「開始加熱」，看熱跑到哪裡、接觸點溫度怎麼變。','a：白布傳熱慢，熱<b>集中在一點</b> → 溫度<b>急升</b>，超過燃燒溫度 → 燒破。b：錢幣傳熱快，把熱<b>分散</b>到整枚錢幣 → 溫度<b>升不高</b> → 不會燒。這就是<b>熱傳導</b>。');
+  if(n===4)setPlay(10,'開始加熱','四根材料的左端都貼著熱源，看熱沿著材料傳過去的快慢（快慢為示意）。','金屬傳熱快，是<b>熱的良導體</b>（<b>銀</b>最好，<b>銅</b>次之）；木頭、塑膠傳熱很慢，是<b>熱的不良導體</b>。不流動的空氣也不容易傳熱。',()=>tick('k3'));
+  if(n===5)setPlay(8,'放一段時間','想一想：吃火鍋時，<b>金屬湯匙</b>和<b>木湯匙</b>都在鍋裡放了一段時間，伸手去拿，哪一支會燙手？','金屬導熱快，熱從湯一路傳到握把 → <b>燙手</b>；木頭導熱慢 → 握把不燙。舀湯可以改用<b>木湯匙</b>，或用布包著金屬湯匙再拿。');
+  if(n===6)setPlay(0,'','廚房裡的熱傳導：鍋身用<b>金屬</b>（良導體），食物熱得快；把手用<b>塑膠</b>（不良導體），不燙手；雙層玻璃杯中間的<b>空氣</b>不易導熱，拿著不燙。');
 }
 function clothP(cx,cy,op=1){return `<polygon points="${cx-250},${cy+70} ${cx+190},${cy+70} ${cx+250},${cy-70} ${cx-190},${cy-70}" fill="#fbfbf8" stroke="#cbd5e1" stroke-width="3" opacity="${op}"/>`;}
 function incense(x,y,now,smoke=1){
@@ -226,24 +227,40 @@ function incense(x,y,now,smoke=1){
     s+=`<path d="${d}" fill="none" stroke="#94a3b8" stroke-width="${3+k}" opacity="${.18*smoke}" stroke-linecap="round"/>`;}
   return s;
 }
-function panelA(cx,cy,p,now){ // 直接燙
+function panelA(cx,cy,p,now,extra=''){ // 直接燙
   let s=clothP(cx,cy);
   if(p<.45){const q=p/.45;s+=`<ellipse cx="${cx}" cy="${cy}" rx="${14+40*q}" ry="${(14+40*q)*.42}" fill="${mix([[0,[254,243,199]],[1,[161,98,7]]],q)}" opacity="${.3+.6*q}"/>`;}
   else{const q=(p-.45)/.55;s+=`<ellipse cx="${cx}" cy="${cy}" rx="${60+30*q}" ry="${(60+30*q)*.42}" fill="#78350f" opacity=".55"/>`+
     `<ellipse cx="${cx}" cy="${cy}" rx="${22+40*q}" ry="${(22+40*q)*.42}" fill="#1f2937" stroke="#f97316" stroke-width="5" stroke-opacity="${1-q*.6}"/>`;}
-  s+=incense(cx,cy-4,now,1+2*clamp((p-.45)*3,0,1));
+  s+=extra+incense(cx,cy-4,now,1+2*clamp((p-.45)*3,0,1));
   if(p>=1)s+=tx(cx,cy+150,'白布被燒破了',{s:34,c:'#c92a2a',w:700,a:'middle'});
   return s;
 }
-function panelB(cx,cy,p,now,op=1){ // 包錢幣
+function panelB(cx,cy,p,now,op=1,extra=''){ // 包錢幣
   const u=.1+.65*p;
   let s=`<g opacity="${op}"><defs><radialGradient id="cg"><stop offset="0" stop-color="${hc(u+.12)}"/><stop offset="1" stop-color="${hc(u*.8)}"/></radialGradient></defs>`;
   s+=clothP(cx,cy)+`<ellipse cx="${cx}" cy="${cy}" rx="150" ry="60" fill="url(#cg)" opacity=".55"/><ellipse cx="${cx}" cy="${cy}" rx="150" ry="60" fill="none" stroke="#94a3b8" stroke-width="3" stroke-dasharray="10 7"/>`;
   s+=`<ellipse cx="${cx}" cy="${cy}" rx="${10+18*p}" ry="${(10+18*p)*.45}" fill="#c08a2e" opacity="${.15+.6*p}"/>`;
-  if(p>0.05){for(let k=0;k<8;k++){const a=k/8*Math.PI*2,r0=30,r1=30+90*clamp(p*1.4,0,1);s+=arrow(cx+r0*Math.cos(a),cy+r0*.4*Math.sin(a),cx+r1*Math.cos(a),cy+r1*.4*Math.sin(a),'#ea580c',4,.75);}}
-  s+=incense(cx,cy-4,now,1);
+  s+=extra+incense(cx,cy-4,now,1);
   if(p>=1)s+=tx(cx,cy+150,'白布沒破，只有焦黃痕跡',{s:34,c:'#15803d',w:700,a:'middle'});
   return s+'</g>';
+}
+function heatDots(cx,cy,p,mode,now){
+  let s='';const N=110;
+  for(let i=0;i<N;i++){const ti=i/N*.85;if(p<=ti)continue;const age=p-ti,h1=((i*73)%100)/100,h2=((i*151+37)%100)/100,ang=h1*Math.PI*2+i;
+    const d=mode==='a'?(4+30*Math.sqrt(h2))*(1-Math.exp(-age*25)):(20+128*Math.sqrt(h2))*(1-Math.exp(-age*9));
+    const x=cx+d*Math.cos(ang)+2*Math.sin(now/120+i),y=cy+d*.42*Math.sin(ang)+1.5*Math.cos(now/140+i*1.7);
+    s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="#f97316" stroke="#9a3412" stroke-width="1.5" opacity=".9"/>`;}
+  return s;
+}
+function tempBar(cx,T,over,done){
+  const x=cx-300,yt=240,yb=700,H=yb-yt,yl=yb-.75*H,lv=yb-H*clamp(T,0,1);
+  let s=tx(x,200,'接觸點',{s:24,w:700,a:'middle'})+tx(x,228,'溫度',{s:24,w:700,a:'middle'});
+  s+=`<rect x="${x-18}" y="${yt}" width="36" height="${H}" rx="10" fill="#fff" stroke="#94a3b8" stroke-width="3"/><rect x="${x-12}" y="${lv}" width="24" height="${yb-6-lv}" rx="6" fill="${hc(.25+.75*T)}"/>`;
+  s+=`<line x1="${x-34}" y1="${yl}" x2="${x+34}" y2="${yl}" stroke="#c92a2a" stroke-width="4" stroke-dasharray="10 6"/>`+tx(x+44,yl-8,'燃燒溫度',{s:24,c:'#c92a2a',w:700})+tx(x+44,yl+22,'（示意）',{s:22,c:'#c92a2a'});
+  if(over)s+=tx(x+44,yl+62,'超過了！',{s:28,c:'#c92a2a',w:700});
+  else if(done)s+=tx(x+44,yl+62,'碰不到',{s:28,c:'#15803d',w:700});
+  return s;
 }
 function renderA(now){
   const n=step.A,p=PL.p; let s=`<defs><radialGradient id="glow"><stop offset="0" stop-color="#f97316" stop-opacity=".9"/><stop offset="1" stop-color="#f97316" stop-opacity="0"/></radialGradient></defs>`;
@@ -265,6 +282,14 @@ function renderA(now){
     }
   }
   if(n===3){
+    s+=`<rect x="60" y="70" width="700" height="760" rx="18" fill="#fffaf5" stroke="#e7d6c8" stroke-width="3"/><rect x="840" y="70" width="700" height="760" rx="18" fill="#fffaf5" stroke="#e7d6c8" stroke-width="3"/>`;
+    s+=tx(410,135,'a　只有白布：熱擠在一點',{s:34,w:700,a:'middle'})+tx(1190,135,'b　下面有錢幣：熱被傳開',{s:34,w:700,a:'middle'});
+    const Ta=Math.min(1,.15+1.33*p),Tb=.15+.4*(1-Math.exp(-3*p));
+    s+=panelA(410,560,p,now,heatDots(410,560,p,'a',now))+tempBar(410,Ta,Ta>=.75,p>=1);
+    s+=panelB(1190,560,p,now,1,heatDots(1190,560,p,'b',now))+tempBar(1190,Tb,false,p>=1);
+    s+=`<circle cx="98" cy="792" r="8" fill="#f97316" stroke="#9a3412" stroke-width="1.5"/>`+tx(114,801,'橘點＝熱（示意）',{s:24,c:'#6d5d55'});
+  }
+  if(n===4){
     const R=[['銀','#cbd5e1',1.5],['銅','#c97a3c',1.0],['木頭','#b08455',.004],['塑膠','#7dd3fc',.003]],x0=330,L=900;
     s+=`<defs><linearGradient id="hot" x1="0" x2="1"><stop offset="0" stop-color="#b91c1c"/><stop offset="1" stop-color="#f97316"/></linearGradient></defs>`;
     s+=`<rect x="200" y="200" width="130" height="560" rx="14" fill="url(#hot)"/>`+tx(265,180,'熱源',{s:34,w:700,a:'middle',c:'#b91c1c'});
@@ -282,7 +307,7 @@ function renderA(now){
     }
     s+=tx(200,830,'（傳熱快慢為示意，用顏色表示溫度：灰→黃→橘→紅）',{s:24,c:'#6d5d55'});
   }
-  if(n===4){
+  if(n===5){
     const sp=(xa,ya,xb,yb,base,f,w)=>{let r=`<line x1="${xa}" y1="${ya}" x2="${xb}" y2="${yb}" stroke="${base}" stroke-width="${w}" stroke-linecap="round"/>`;
       for(let k=0;k<40;k++){const t=k/40,u=f>0?Math.max(0,1-t/f):0;if(u>.01)r+=`<line x1="${xa+(xb-xa)*t}" y1="${ya+(yb-ya)*t}" x2="${xa+(xb-xa)*(t+1/40)}" y2="${ya+(yb-ya)*(t+1/40)}" stroke="${hc(.3+.7*u)}" stroke-width="${w}" opacity="${Math.min(1,u*1.6)}"/>`;}
       return r;};
@@ -295,7 +320,7 @@ function renderA(now){
     s+=tx(330,160,'金屬湯匙',{s:34,w:700,a:'middle'})+tx(1270,160,'木湯匙',{s:34,w:700,a:'middle'});
     if(p>=1){s+=tx(300,300,'握把：好燙！',{s:32,c:'#c92a2a',w:700,a:'end'})+tx(1300,300,'握把：不燙',{s:32,c:'#15803d',w:700});}
   }
-  if(n===5){
+  if(n===6){
     s+=card(80,70,700,760)+card(820,70,700,760);
     s+=tx(430,135,'鍋子',{s:38,w:700,a:'middle'})+tx(1170,135,'雙層玻璃杯',{s:38,w:700,a:'middle'});
     s+=`<path d="M200 420 L560 420 L530 600 Q380 640 230 600Z" fill="#94a3b8" stroke="#475569" stroke-width="4"/><rect x="555" y="425" width="190" height="34" rx="14" fill="#1f2937"/>`;

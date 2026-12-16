@@ -83,6 +83,8 @@ canvas#game{display:block;width:100%;height:100%}
 .btn.big{background:#c98a2e;color:#111;font-size:22px;font-weight:bold;padding:12px 40px;border:none;margin-top:14px}
 .btn.big:hover{background:#e0a850}
 input[type=range]{width:220px}
+.num{width:70px;background:#111;color:#ffd45a;border:1px solid #555;border-radius:4px;padding:3px 6px;font-size:15px;font-family:inherit}
+.mouseSet .seg button{padding:5px 12px;font-size:14px}
 .val{width:50px;color:#ffd45a}
 .keys{display:grid;grid-template-columns:repeat(2,1fr);gap:4px 24px;margin-top:16px;font-size:14px;color:#bbb}
 .keys b{display:inline-block;min-width:76px;color:#fff}
@@ -133,7 +135,7 @@ input[type=range]{width:220px}
       <button data-v="atk">沙狐（攻擊方）</button><button data-v="def" class="blue-able">鋼盾（防守方）</button></div></div>
     <div class="row"><label>電腦難度</label><div class="seg" id="segDiff">
       <button data-v="0">簡單</button><button data-v="1">普通</button><button data-v="2">困難</button></div></div>
-    <div class="row"><label>滑鼠靈敏度</label><input type="range" id="rSens" min="0.4" max="6" step="0.1"><span class="val" id="vSens"></span></div>
+    <div class="mouseSet"></div>
     <div class="row"><label>視野 FOV</label><input type="range" id="rFov" min="60" max="100" step="1"><span class="val" id="vFov"></span></div>
     <div class="row"><label>音量</label><input type="range" id="rVol" min="0" max="1" step="0.05"><span class="val" id="vVol"></span></div>
     <button class="btn big" id="btnStart">開始遊戲</button>
@@ -153,6 +155,8 @@ input[type=range]{width:220px}
   <div class="box" style="text-align:center">
     <h1 style="font-size:34px">暫停</h1>
     <div class="tag" id="pauseMsg">點「繼續」回到遊戲</div>
+    <div class="mouseSet" style="text-align:left;max-width:600px;margin:6px auto 4px"></div>
+    <div class="note" style="margin:0 0 6px">調整後按「繼續」立即生效</div>
     <button class="btn big" id="btnResume">繼續</button><br>
     <button class="btn" id="btnQuit" style="margin-top:14px">回主選單（放棄本場）</button>
   </div>
@@ -194,7 +198,7 @@ function pick(a) { return a[Math.random() * a.length | 0]; }
 const TEST = /[?&]test/.test(location.search);
 
 /* ================= settings ================= */
-const SET = Object.assign({ sens: 2.0, fov: 80, vol: 0.6, diff: 1, team: 'atk' },
+const SET = Object.assign({ sens: 2.0, fov: 80, vol: 0.6, diff: 1, team: 'atk', scopeSens: 1, rawInput: false },
   (() => { try { return JSON.parse(localStorage.getItem('tjxd_set_v1') || '{}'); } catch (e) { return {}; } })());
 function saveSet() { try { localStorage.setItem('tjxd_set_v1', JSON.stringify(SET)); } catch (e) { } }
 
@@ -1720,6 +1724,7 @@ function frame(t) {
 function locked() { return document.pointerLockElement === canvas; }
 function requestLock() {
   if (TEST) return;
+  if (!SET.rawInput) { try { const p = canvas.requestPointerLock(); if (p && p.catch) p.catch(() => { $('pauseMsg').textContent = '瀏覽器暫時拒絕鎖定滑鼠，請再按一次「繼續」'; }); } catch (e) { } return; }
   try { const p = canvas.requestPointerLock({ unadjustedMovement: true }); if (p && p.catch) p.catch(() => { try { const q = canvas.requestPointerLock(); if (q && q.catch) q.catch(() => { $('pauseMsg').textContent = '瀏覽器暫時拒絕鎖定滑鼠，請再按一次「繼續」'; }); } catch (e) { } }); }
   catch (e) { canvas.requestPointerLock(); }
 }
@@ -1730,7 +1735,7 @@ document.addEventListener('pointerlockchange', () => {
 });
 document.addEventListener('mousemove', e => {
   if (!player || !locked() || game.paused || !player.alive) return;
-  const s = SET.sens * 0.000384 * (camera.fov / SET.fov);
+  const s = SET.sens * 0.000384 * (player.scoped ? (camera.fov / SET.fov) * SET.scopeSens : 1);
   player.yaw -= e.movementX * s;
   player.pitch = clamp(player.pitch - e.movementY * s, -1.52, 1.52);
 });
@@ -1770,13 +1775,31 @@ window.addEventListener('resize', () => {
 function syncMenu() {
   document.querySelectorAll('#segTeam button').forEach(b => { b.classList.toggle('on', b.dataset.v === SET.team); b.classList.toggle('blue', b.dataset.v === 'def'); });
   document.querySelectorAll('#segDiff button').forEach(b => b.classList.toggle('on', +b.dataset.v === SET.diff));
-  $('rSens').value = SET.sens; $('vSens').textContent = (+SET.sens).toFixed(1);
+  document.querySelectorAll('.mouseSet').forEach(box => {
+    for (const el of box.querySelectorAll('.sSens,.nSens')) if (document.activeElement !== el) el.value = SET.sens;
+    for (const el of box.querySelectorAll('.sScope,.nScope')) if (document.activeElement !== el) el.value = SET.scopeSens;
+    box.querySelectorAll('.bAccel').forEach(b => b.classList.toggle('on', (b.dataset.v === '0') === !!SET.rawInput));
+  });
   $('rFov').value = SET.fov; $('vFov').textContent = SET.fov;
   $('rVol').value = SET.vol; $('vVol').textContent = Math.round(SET.vol * 100) + '%';
 }
 document.querySelectorAll('#segTeam button').forEach(b => b.onclick = () => { SET.team = b.dataset.v; saveSet(); syncMenu(); });
 document.querySelectorAll('#segDiff button').forEach(b => b.onclick = () => { SET.diff = +b.dataset.v; saveSet(); syncMenu(); });
-$('rSens').oninput = e => { SET.sens = +e.target.value; saveSet(); syncMenu(); };
+document.querySelectorAll('.mouseSet').forEach(box => {
+  box.innerHTML = `<div class="row"><label>滑鼠靈敏度</label><input type="range" class="sSens" min="0.1" max="25" step="0.1"><input type="number" class="num nSens" min="0.1" max="25" step="0.1"></div>
+<div class="row"><label>開鏡靈敏度</label><input type="range" class="sScope" min="0.2" max="3" step="0.05"><input type="number" class="num nScope" min="0.2" max="3" step="0.05"><span style="color:#999;font-size:13px">倍（狙擊開鏡時）</span></div>
+<div class="row"><label>滑鼠加速</label><div class="seg"><button class="bAccel" data-v="1">使用 Windows 加速（手感同平常）</button><button class="bAccel" data-v="0">原始輸入（固定準度）</button></div></div>`;
+  const num = (v, lo, hi, def) => { v = parseFloat(v); return isFinite(v) ? clamp(v, lo, hi) : def; };
+  box.addEventListener('input', e => {
+    const t = e.target;
+    if (t.matches('.sSens,.nSens')) { SET.sens = Math.round(num(t.value, 0.1, 25, SET.sens) * 100) / 100; }
+    else if (t.matches('.sScope,.nScope')) { SET.scopeSens = Math.round(num(t.value, 0.2, 3, SET.scopeSens) * 100) / 100; }
+    else return;
+    saveSet(); syncMenu();
+  });
+  box.addEventListener('change', () => syncMenu());
+  box.addEventListener('click', e => { const b = e.target.closest('.bAccel'); if (!b) return; SET.rawInput = b.dataset.v === '0'; saveSet(); syncMenu(); });
+});
 $('rFov').oninput = e => { SET.fov = +e.target.value; saveSet(); syncMenu(); };
 $('rVol').oninput = e => { SET.vol = +e.target.value; saveSet(); syncMenu(); if (master) master.gain.value = SET.vol; };
 function beginGame() {

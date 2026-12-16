@@ -389,7 +389,8 @@ const TMAX=19.5,SEGC={a:'#ea580c',b:'#7c3aed',c:'#ea580c',d:'#7c3aed',e:'#ea580c
 const segAt=t=>{for(const s of SEG)if(t<=s[2])return s;return SEG[4];};
 const segU=t=>{const s=segAt(t);return clamp((t-s[1])/(s[2]-s[1]),0,1);};
 const tempAt=t=>{const s=segAt(t);return s[3]+(s[4]-s[3])*segU(t);};
-const D={t:0,dir:0,last:performance.now(),ph:0};
+const D={t:0,dir:0,last:performance.now(),ph:0,fb:false};
+const fbBtn=()=>`<button class="btn ${D.fb?'primary':''}" onclick="D.fb=!D.fb;this.classList.toggle('primary',D.fb)">分子間作用力（補充）</button>`;
 const PN=30,PW=360,PH=430;
 const prs=(()=>{let a=[...Array(PN).keys()],seed=7;const r=()=>(seed=(seed*16807)%2147483647)/2147483647;for(let i=PN-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;})();
 D.P=[...Array(PN).keys()].map(i=>{const lx=45+54*(i%6),ly=PH-246+54*Math.floor(i/6);return{x:lx,y:ly,lx,ly,a:i*2.1,rs:prs[i]/PN,rg:((prs[i]*13)%PN)/PN};});
@@ -420,9 +421,9 @@ function enterD(n){
   if(n===4&&D.t<TMAX-0.001)D.t=TMAX;
   if(n===3){tick('d1');tick('d2');}
   if(n===0)setCtrl('');
-  if(n===1)setCtrl(`<button class="btn primary" id="dPlay" onclick="playD(1)">🔥 加熱</button><button class="btn" onclick="D.dir=0;D.t=0;updBtn()">↺ 重來</button>${slD()}`);
-  if(n===2||n===3)setCtrl(slD());
-  if(n===4)setCtrl(`<button class="btn primary" id="dCool" onclick="playD(-1)">❄️ 冷卻</button><button class="btn" id="dPlay" onclick="playD(1)">🔥 加熱</button>${slD()}`);
+  if(n===1)setCtrl(`<button class="btn primary" id="dPlay" onclick="playD(1)">🔥 加熱</button><button class="btn" onclick="D.dir=0;D.t=0;updBtn()">↺ 重來</button>${slD()}${fbBtn()}`);
+  if(n===2||n===3)setCtrl(slD()+fbBtn());
+  if(n===4)setCtrl(`<button class="btn primary" id="dCool" onclick="playD(-1)">❄️ 冷卻</button><button class="btn" id="dPlay" onclick="playD(1)">🔥 加熱</button>${slD()}${fbBtn()}`);
   setCap([
    `<b>裝置</b>：燒杯裡放著 −20℃ 的冰塊，用穩定的熱源持續加熱，一邊讀溫度，一邊畫「加熱時間—溫度」圖。右下角是水分子的示意。`,
    `<b>加熱</b>：按「加熱」，同時看溫度計、燒杯裡的樣子、水分子，以及圖上的線怎麼走。`,
@@ -450,6 +451,13 @@ function renderD(now){
   // 水分子
   s+=tx(630,308,'水分子（示意）',{s:28,a:'middle',c:'#475569',w:700});
   s+=`<g transform="translate(450,330)"><rect x="0" y="0" width="${PW}" height="${PH}" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="3"/>`;
+  if(D.fb){
+    for(let i=0;i<D.P.length;i++)for(let j=i+1;j<D.P.length;j++){
+      const a=D.P[i],b=D.P[j],d=Math.hypot(a.x-b.x,a.y-b.y),o=clamp((80-d)/22,0,1);
+      if(o>0.02)s+=`<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="#7c3aed" stroke-width="3.5" stroke-dasharray="6 5" opacity="${(.85*o).toFixed(2)}"/>`;
+    }
+    if(k==='b'||k==='d')s+=`<text x="${PW/2}" y="${PH+40}" font-size="28" font-weight="700" fill="#7c3aed" text-anchor="middle">吸收的熱量 → 拆開分子間作用力</text>`;
+  }
   for(const p of D.P)s+=`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="12" fill="#60a5fa" stroke="#1d4ed8" stroke-width="2.5"/>`;
   s+=`</g>`;
   // 圖

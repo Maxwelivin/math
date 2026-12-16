@@ -249,7 +249,7 @@ function renderA(){
 /* ================= ② 水的 4℃ ================= */
 const dens=T=>1-((T-3.9863)**2*(T+288.9414))/(508929.2*(T+68.12963));   // 純水密度（以最大值為 1）
 const volN=T=>1/dens(T);
-const SF=T=>1+(T<4?31:12)*Math.sqrt(Math.max(0,volN(T)-1));   // 分子間距（示意：已放大；4℃ 最小＝1）
+const SF=T=>1+(T<4?17:12)*Math.sqrt(Math.max(0,volN(T)-1));   // 分子間距（示意：已放大；4℃ 最小＝1）
 const B={T:16,lo:16,hi:16,anim:null,trend:0,dir:0,ph:0};
 function setB(T){
   const f0=SF(B.T),f1=SF(T);

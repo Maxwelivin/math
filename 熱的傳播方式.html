@@ -23,7 +23,7 @@ header .sp{flex:1}
 .ckbtn.on{background:var(--good);color:#fff}
 .ckbtn.pulse{animation:pulse .7s}
 @keyframes pulse{50%{transform:scale(1.12);box-shadow:0 0 0 .5rem rgba(21,128,61,.25)}}
-nav.tabs{flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+nav.tabs{flex:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
 nav.tabs button{font:inherit;font-size:1.1rem;font-weight:700;padding:.35rem .5rem;border-radius:10px;border:2px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;line-height:1.3}
 nav.tabs button small{display:block;font-weight:400;font-size:.8rem;color:var(--muted)}
 nav.tabs button[aria-selected="true"]{border-color:var(--accent);background:var(--accent);color:#fff}
@@ -128,10 +128,11 @@ const EX=new Set(); function exDone(k){EX.add(k); if(EX.size>=3)tick('k2');}
 const TABS={
  A:{n:'熱傳導',s:'p.143–144',steps:['直接燙白布','包住錢幣','打開摸錢幣','良導體與不良導體','火鍋湯匙','生活應用']},
  B:{n:'熱對流',s:'p.143・p.145',steps:['裝置','想一想','加熱觀察','為什麼：底部加熱','為什麼：上方加熱','冷氣與暖氣','海陸風（補充）']},
+ M:{n:'微觀：傳導 vs 對流',s:'粒子怎麼傳熱',steps:['鐵棒室溫','加熱一端','碰撞傳遞','追蹤鐵粒子','水的室溫','底部加熱','上升碰撞','追蹤水分子','兩者對照']},
  C:{n:'熱輻射',s:'p.143・p.146',steps:['裝置','加熱 3 分鐘','為什麼','想一想：換成冰塊','揭曉','生活應用']},
  D:{n:'比較與應用',s:'p.147・補充',steps:['三種方式比一比','保溫瓶①傳導','保溫瓶②對流','保溫瓶③輻射','棉被與羽絨衣']},
- E:{n:'課堂練習',s:'30 題'}};
-let tab='A'; const step={A:0,B:0,C:0,D:0};
+ E:{n:'課堂練習',s:'33 題'}};
+let tab='A'; const step={A:0,B:0,M:0,C:0,D:0};
 $('#tabs').innerHTML=Object.keys(TABS).map(k=>`<button role="tab" data-t="${k}" aria-selected="false">${TABS[k].n}<small>${TABS[k].s}</small></button>`).join('');
 $('#tabs').onclick=e=>{const b=e.target.closest('button[data-t]'); if(b)setTab(b.dataset.t);};
 function setTab(t){
@@ -153,7 +154,7 @@ $('#bar').onclick=e=>{
 };
 function go(n){
   const S=TABS[tab].steps; n=Math.max(0,Math.min(S.length-1,n)); step[tab]=n;
-  renderBar(); ({A:enterA,B:enterB,C:enterC,D:enterD})[tab](n);
+  renderBar(); ({A:enterA,B:enterB,M:enterM,C:enterC,D:enterD})[tab](n);
 }
 function setCap(h){$('#cap').innerHTML='<span>'+h+'</span>'}
 function setCtrl(h){$('#ctrl').innerHTML=h}
@@ -161,7 +162,7 @@ function setCtrl(h){$('#ctrl').innerHTML=h}
 /* ---------- 共用：播放控制 ---------- */
 const PL={p:0,play:false,dur:0,lab:'',cap0:null,cap1:null,onEnd:null,ended:false,cur:null};
 function setPlay(dur,lab,cap0,cap1,onEnd,extra=''){
-  Object.assign(PL,{p:0,play:false,dur,lab,cap0,cap1:cap1||cap0,onEnd,ended:false,cur:null});
+  Object.assign(PL,{p:0,play:false,dur,lab,cap0,cap1:cap1||cap0,onEnd,ended:false,cur:null,onReset:null});
   setCtrl((dur?`<button class="btn primary" data-act="play">▶ ${lab}</button><button class="btn" data-act="reset">↺ 重來</button>`:'')+extra);
   if(cap0){setCap(cap0);PL.cur=cap0;}
 }
@@ -169,7 +170,7 @@ function updP(){const b=document.querySelector('[data-act="play"]'); if(b)b.text
 $('#ctrl').addEventListener('click',e=>{
   const b=e.target.closest('[data-act]'); if(!b)return; const a=b.dataset.act;
   if(a==='play'){ if(PL.p>=1){PL.p=0;} PL.play=!PL.play; updP(); }
-  else if(a==='reset'){ PL.p=0;PL.play=false; updP(); }
+  else if(a==='reset'){ PL.p=0;PL.play=false; updP(); PL.onReset&&PL.onReset(); }
   else if(ACT[a]) ACT[a](b);
 });
 const ACT={};
@@ -419,6 +420,136 @@ function renderB(now){
   $('#svg').innerHTML=s;
 }
 
+/* ================= 微觀：傳導 vs 對流 ================= */
+const eCol=e=>mix([[0,[59,130,246]],[.5,[168,85,247]],[1,[239,68,68]]],e);
+function makeRod(x0,y0,cols,rows,sp,r){const P=[];for(let j=0;j<rows;j++)for(let i=0;i<cols;i++)P.push({i,j,x0:x0+i*sp,y0:y0+j*sp,e:.12,a1:Math.random()*6.28,a2:Math.random()*6.28});return {P,cols,rows,sp,r,x0,y0,k:25};}
+const rodAt=(R,i,j)=>R.P[j*R.cols+i];
+function heatLeft(R){for(let j=0;j<R.rows;j++)rodAt(R,0,j).e=1;}
+function stepRod(R,dt,heat,diff,cool){
+  R.P.forEach(q=>{q.a1+=(7+16*q.e)*dt;q.a2+=(6.3+15*q.e)*dt;});
+  if(heat)for(let j=0;j<R.rows;j++){const q=rodAt(R,0,j);q.e+=(1-q.e)*Math.min(1,dt*3);}
+  if(!diff)return;
+  const n=6,h=dt/n;
+  for(let s=0;s<n;s++){
+    const d=R.P.map(()=>0);
+    for(let j=0;j<R.rows;j++)for(let i=0;i<R.cols;i++){const id=j*R.cols+i,q=R.P[id];
+      if(i+1<R.cols){const f=R.k*h*(q.e-R.P[id+1].e);d[id]-=f;d[id+1]+=f;}
+      if(j+1<R.rows){const f=R.k*h*(q.e-R.P[id+R.cols].e);d[id]-=f;d[id+R.cols]+=f;}}
+    R.P.forEach((q,m)=>q.e=clamp(q.e+d[m],0,1));
+    if(heat)heatLeft(R);
+    if(cool)for(let j=0;j<R.rows;j++){const q=rodAt(R,R.cols-1,j);q.e+=(.12-q.e)*Math.min(1,h*2);}
+  }
+}
+const rodPos=(R,q)=>{const a=R.r*(.12+.9*q.e);return [q.x0+a*Math.sin(q.a1),q.y0+a*Math.cos(q.a2)];};
+function drawRod(R,o={}){
+  const pad=R.sp*.6,W=(R.cols-1)*R.sp+2*pad,H=(R.rows-1)*R.sp+2*pad;
+  let s=`<rect x="${R.x0-pad}" y="${R.y0-pad}" width="${W}" height="${H}" rx="16" fill="#e5e7eb" stroke="#9ca3af" stroke-width="3"/>`;
+  const P=R.P.map(q=>rodPos(R,q));
+  R.P.forEach(q=>{const c=R.r*.35;s+=`<path d="M${q.x0-c} ${q.y0}h${2*c}M${q.x0} ${q.y0-c}v${2*c}" stroke="#94a3b8" stroke-width="2"/>`;});
+  if(o.flash)for(let j=0;j<R.rows;j++)for(let i=0;i+1<R.cols;i++){const a=j*R.cols+i,b=a+1,[x1,y1]=P[a],[x2,y2]=P[b];
+    if(Math.hypot(x2-x1,y2-y1)<2*R.r+2&&Math.max(R.P[a].e,R.P[b].e)>.3)s+=`<circle cx="${(x1+x2)/2}" cy="${(y1+y2)/2}" r="${R.r*.45}" fill="#fde047"/>`;}
+  R.P.forEach((q,m)=>{s+=`<circle cx="${P[m][0].toFixed(1)}" cy="${P[m][1].toFixed(1)}" r="${R.r}" fill="${eCol(q.e)}" stroke="#fff" stroke-width="2"/>`;});
+  if(o.track!=null){const [x,y]=P[o.track];o.trail.push([x,y]);if(o.trail.length>120)o.trail.shift();
+    s+=`<polyline points="${o.trail.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="#facc15" stroke-width="3"/>`;
+    s+=`<circle cx="${x}" cy="${y}" r="${R.r+5}" fill="none" stroke="#facc15" stroke-width="5"/>`;}
+  return s;
+}
+function makeWater(bx,by,bw,bh,n,r){
+  const M=[],d=r*2.1,cols=Math.floor((bw-r)/d);
+  for(let k=0;k<n;k++){const j=Math.floor(k/cols),i=k%cols;M.push({x:bx+r+(i+.5*(j%2))*d+(Math.random()-.5)*4,y:by+bh-r-j*d*.88,vx:0,vy:0,e:.12,a1:Math.random()*6,a2:Math.random()*6});}
+  return {M,bx,by,bw,bh,r,fl:[],G:420,B:700,flow:0};
+}
+function stepWater(W,dt,heat,buoy,cool){
+  const n=4,h=dt/n,{bx,by,bw,bh,r}=W,cx=bx+bw/2;
+  for(let s=0;s<n;s++){
+    const ea=W.M.reduce((t,m)=>t+m.e,0)/W.M.length; let top=1e9; W.M.forEach(m=>{if(m.y<top)top=m.y;});
+    W.flow=buoy?Math.min(1,W.flow+h/1.5):Math.max(0,W.flow-h/1.5);
+    const yb=by+bh,lh=Math.max(60,yb-top),S=W.flow*170*bw/(2*Math.PI);
+    for(const m of W.M){
+      m.a1+=(6+14*m.e)*h;m.a2+=(5.5+13*m.e)*h;
+      if(heat&&m.y>by+bh-3*r&&Math.abs(m.x-cx)<bw*.3)m.e=Math.min(1,m.e+1.1*h);
+      if(cool&&m.y<top+2.2*r)m.e=Math.max(.12,m.e-.5*h);
+      const A=900*(.25+m.e);m.vx+=(Math.random()-.5)*A*h;m.vy+=(Math.random()-.5)*A*h;
+      m.vy+=W.G*(1-.92*W.flow)*h; m.vy-=W.B*(m.e-ea)*h;
+      if(W.flow>0){const X=clamp((m.x-bx)/bw,0,1),Y=clamp((m.y-top)/lh,0,1),u=-S*Math.sin(2*Math.PI*X)*Math.PI/lh*Math.cos(Math.PI*Y),v=S*2*Math.PI/bw*Math.cos(2*Math.PI*X)*Math.sin(Math.PI*Y);
+        const k=Math.min(1,14*h);m.vx+=(u-m.vx)*k;m.vy+=(v-m.vy)*k;}
+      m.vx*=1-3*h;m.vy*=1-3*h;const sp=Math.hypot(m.vx,m.vy);if(sp>300){m.vx*=300/sp;m.vy*=300/sp;}
+      m.x+=m.vx*h;m.y+=m.vy*h;
+      const rr=r*(1+.3*m.e);
+      if(m.x<bx+rr){m.x=bx+rr;m.vx=Math.abs(m.vx)*.5;} if(m.x>bx+bw-rr){m.x=bx+bw-rr;m.vx=-Math.abs(m.vx)*.5;}
+      if(m.y<by+rr){m.y=by+rr;m.vy=Math.abs(m.vy)*.5;} if(m.y>by+bh-rr){m.y=by+bh-rr;m.vy=-Math.abs(m.vy)*.3;}
+    }
+    const L=W.M.length;
+    for(let it=0;it<2;it++)for(let i=0;i<L;i++){const a=W.M[i];for(let j=i+1;j<L;j++){const b=W.M[j],dx=b.x-a.x,dy=b.y-a.y,mn=r*(2+.3*(a.e+b.e));
+      if(Math.abs(dx)>mn||Math.abs(dy)>mn)continue;const d=Math.hypot(dx,dy);if(d>=mn||d===0)continue;
+      const o=(mn-d)/2,ux=dx/d,uy=dy/d;a.x-=ux*o;a.y-=uy*o;b.x+=ux*o;b.y+=uy*o;
+      if(it)continue;
+      const vn=(b.vx-a.vx)*ux+(b.vy-a.vy)*uy;if(vn<0){a.vx+=vn*ux*.5;a.vy+=vn*uy*.5;b.vx-=vn*ux*.5;b.vy-=vn*uy*.5;}
+      const diff=b.e-a.e;if(Math.abs(diff)>.3&&W.fl.length<20&&Math.random()<.25)W.fl.push({x:(a.x+b.x)/2,y:(a.y+b.y)/2,t:.4});
+      const de=diff*Math.min(.5,1.6*h);a.e+=de;b.e-=de;}}
+  }
+  W.fl.forEach(f=>f.t-=dt);W.fl=W.fl.filter(f=>f.t>0);
+}
+function prerunRod(R,sec,cool){heatLeft(R);for(let k=0;k<sec*60;k++)stepRod(R,1/60,true,true,cool);}
+function prerunWater(W,sec){for(let k=0;k<sec*60;k++)stepWater(W,1/60,true,true,true);}
+function drawWater(W,o={}){
+  const {bx,by,bw,bh,r}=W;
+  let s=`<rect x="${bx}" y="${by-30}" width="${bw}" height="${bh+30}" fill="#f8fafc"/>`;
+  W.M.forEach((m,k)=>{const a=1.2+6*m.e,x=m.x+a*Math.sin(m.a1),y=m.y+a*Math.cos(m.a2);m.dx=x;m.dy=y;
+    s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${eCol(m.e)}" stroke="#fff" stroke-width="2"/>`;});
+  W.fl.forEach(f=>{s+=`<circle cx="${f.x.toFixed(1)}" cy="${f.y.toFixed(1)}" r="${(r*.9*f.t/.4+3).toFixed(1)}" fill="#fde047" opacity=".95"/>`;});
+  if(o.track!=null){const m=W.M[o.track];o.trail.push([m.dx,m.dy]);if(o.trail.length>540)o.trail.shift();
+    s+=`<polyline points="${o.trail.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="#facc15" stroke-width="3" opacity=".9"/>`;
+    s+=`<circle cx="${m.dx}" cy="${m.dy}" r="${r+5}" fill="none" stroke="#facc15" stroke-width="5"/>`;}
+  s+=`<path d="M${bx-8} ${by-40} L${bx-8} ${by+bh+8} L${bx+bw+8} ${by+bh+8} L${bx+bw+8} ${by-40}" fill="none" stroke="#64748b" stroke-width="6" stroke-linejoin="round"/>`;
+  return s;
+}
+const MS={R:null,W:null,R2:null,W2:null,trR:[],trW:[],trR2:[],trW2:[],tw:0,tw2:0};
+const newRod=()=>makeRod(190,330,20,5,66,18), newWater=()=>makeWater(560,300,480,470,120,18);
+const pickBottom=W=>{let b=0,bs=-1e9;W.M.forEach((m,k)=>{const sc=m.y-Math.abs(Math.abs(m.x-(W.bx+W.bw/2))-W.bw*.2)*1.5;if(sc>bs){bs=sc;b=k;}});return b;};
+function enterM(n){
+  if(n===0){MS.R=newRod();setPlay(0,'','<b>傳導（微觀）</b>：鐵棒裡的粒子排成整齊的格子，每一顆都在自己的位置（＋）附近<b>輕輕震動</b>。顏色：藍＝震動小，紅＝震動大。');}
+  if(n===1){MS.R=newRod();setPlay(0,'','加熱鐵棒左端：左端的粒子吸收了熱，<b>震動變得很劇烈</b>（變紅、晃得更大）；其他粒子還沒有變化。');}
+  if(n===2){MS.R=newRod();heatLeft(MS.R);setPlay(16,'播放','按「播放」：震動劇烈的粒子<b>撞到旁邊的粒子</b>（黃色閃光），旁邊的粒子跟著震動變大，再去撞下一顆……','震動就這樣<b>一顆撞一顆</b>，從左端傳到右端，但每顆粒子都<b>留在原處（＋）</b>。這就是熱傳導。');PL.onReset=()=>{MS.R=newRod();heatLeft(MS.R);};}
+  if(n===3){if(!MS.R||rodAt(MS.R,8,2).e<.3){MS.R=newRod();prerunRod(MS.R,8,true);}MS.trR=[];setPlay(0,'','追蹤一顆粒子（黃圈）：它震動得很厲害，但軌跡只是原位附近的一小團——<b>粒子沒有離開原處</b>，只是把震動撞給隔壁。');}
+  if(n===4){MS.W=newWater();setPlay(0,'','<b>對流（微觀）</b>：水是液體，水分子<b>可以到處移動</b>，彼此的距離也比固體大。');}
+  if(n===5){MS.W=newWater();setPlay(0,'','從底部加熱：底部的水分子<b>震動變大</b>（變紅），把旁邊的分子推開，<b>間距變大</b>——這一團水體積變大、密度變小。');}
+  if(n===6){if(!MS.W)MS.W=newWater();setPlay(25,'播放','按「播放」：震動大的水分子<b>往上跑</b>，跑到別處<b>撞到冷的分子</b>（黃色閃光），把震動傳給它；冷的分子往下沉補位。','震動被<b>分子自己帶著搬到別處</b>，再靠碰撞傳出去，整杯水循環起來。這就是熱對流。');PL.onReset=()=>{MS.W=newWater();};}
+  if(n===7){const W=MS.W;if(!W||W.M.reduce((t,m)=>t+m.e,0)/W.M.length<.2){MS.W=newWater();prerunWater(MS.W,5);}MS.tw=pickBottom(MS.W);MS.trW=[];setPlay(0,'','追蹤一顆水分子（黃圈）：它在底部被加熱後<b>一路跑到上面</b>，再繞回來——<b>分子會移動到別處</b>，邊走邊撞其他分子。');}
+  if(n===8){MS.R2=makeRod(150,400,12,4,44,12);prerunRod(MS.R2,4,true);MS.W2=makeWater(1000,330,360,400,90,13);prerunWater(MS.W2,4);MS.tw2=pickBottom(MS.W2);MS.trR2=[];MS.trW2=[];
+    setPlay(0,'','兩種都是靠<b>碰撞傳遞震動</b>。<b>傳導</b>：粒子只在原處震動；<b>對流</b>：粒子會移動到別處，再去碰撞其他粒子。');}
+}
+function legendM(x,y){return `<defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="${eCol(0)}"/><stop offset=".5" stop-color="${eCol(.5)}"/><stop offset="1" stop-color="${eCol(1)}"/></linearGradient></defs><rect x="${x}" y="${y}" width="220" height="22" rx="11" fill="url(#lg)"/>`+tx(x-12,y+19,'震動小',{s:24,a:'end',c:'#1d4ed8'})+tx(x+232,y+19,'震動大',{s:24,c:'#dc2626'});}
+function renderM(now,dt){
+  const n=step.M;let s='';
+  if(n<=3){
+    stepRod(MS.R,dt,n>=1,n===2?PL.play:n===3,n===3);
+    s+=tx(150,140,'鐵棒（固體）',{s:38,w:700})+legendM(1220,115);
+    s+=drawRod(MS.R,{flash:n>=2,track:n===3?2*20+5:null,trail:MS.trR});
+    if(n>=1)s+=lamp(210,680,now,52)+tx(300,760,'加熱左端',{s:30,c:'#c2410c',w:700});
+    if(n===3)s+=tx(1440,700,'黃線＝這顆粒子走過的路',{s:26,c:'#a16207',a:'end'});
+  }
+  if(n>=4&&n<=7){
+    stepWater(MS.W,dt,n>=5,n===6?PL.play:n===7,n===6?PL.play:n===7);
+    s+=tx(150,140,'水（液體）',{s:38,w:700})+legendM(1220,115);
+    s+=drawWater(MS.W,{track:n===7?MS.tw:null,trail:MS.trW});
+    if(n>=5)for(let k=0;k<5;k++)s+=flame(700+k*50,850,48,now+k*130);
+    if(n>=6)s+=tx(1150,420,'● 黃色閃光',{s:26,c:'#a16207'})+tx(1150,456,'＝碰撞，把震動',{s:26,c:'#6d5d55'})+tx(1150,490,'傳給別的分子',{s:26,c:'#6d5d55'});
+    if(n===7)s+=tx(1150,560,'黃線＝這顆分子',{s:26,c:'#a16207'})+tx(1150,594,'走過的路',{s:26,c:'#a16207'});
+  }
+  if(n===8){
+    stepRod(MS.R2,dt,true,true,true);stepWater(MS.W2,dt,true,true,true);
+    s+=`<line x1="800" y1="90" x2="800" y2="860" stroke="#e2e8f0" stroke-width="4"/>`;
+    s+=tx(400,140,'傳導：粒子留在原處震動',{s:36,w:700,a:'middle',c:'#c2410c'})+tx(1180,140,'對流：粒子移動到別處',{s:36,w:700,a:'middle',c:'#1c6fb8'});
+    s+=drawRod(MS.R2,{flash:true,track:1*12+4,trail:MS.trR2})+lamp(160,600,now,48,0,true,.75);
+    s+=drawWater(MS.W2,{track:MS.tw2,trail:MS.trW2});
+    for(let k=0;k<4;k++)s+=flame(1112+k*45,800,40,now+k*130);
+    s+=tx(400,700,'同一顆粒子：只在原位附近晃',{s:28,a:'middle',c:'#a16207'})+tx(400,790,'都是靠碰撞傳遞震動',{s:32,a:'middle',w:700});
+    s+=legendM(300,820);
+  }
+  $('#svg').innerHTML=s;
+}
+
 /* ================= ③ 熱輻射 ================= */
 const CT={hot:t=>[25+14*(1-Math.exp(-t/1.6)),25+6*(1-Math.exp(-t/1.6))],ice:t=>[25-9*(1-Math.exp(-t/1.6)),25-4*(1-Math.exp(-t/1.6))]};
 const C={wall:false};
@@ -598,7 +729,10 @@ const Q0=[
  {src:'自擬（補充）',q:'保溫瓶夾層鍍上一層銀，主要是為了防止哪一種熱的傳播？',o:['熱輻射','熱傳導','熱對流','都不是'],a:0,e:'銀面像鏡子，可以把輻射熱反射回去。'},
  {src:'自擬',q:'同一個物體，溫度升高時，它放出的輻射會怎麼變？',o:['變強','變弱','不變','先變強再消失'],a:0,e:'物體溫度愈高，輻射能力愈強。'},
  {src:'自擬',q:'冬天早上，同樣放在戶外的鐵欄杆和木頭椅子，摸起來鐵欄杆比較冰，主要原因是？',o:['鐵導熱快，很快把手的熱帶走','鐵的溫度一定比較低','木頭會自己發熱','鐵是熱的不良導體'],a:0,e:'兩者溫度差不多，但鐵是良導體，把手上的熱很快傳走，所以摸起來比較冰。'},
- {src:'自擬',q:'被壓扁的羽絨衣要恢復保暖效果，最好的做法是？',o:['拍一拍、甩一甩讓它蓬鬆','壓得更扁','泡在冷水裡','放進冰箱'],a:0,e:'讓羽毛蓬鬆，裡面就能留住更多空氣，保暖效果較好。'}];
+ {src:'自擬',q:'被壓扁的羽絨衣要恢復保暖效果，最好的做法是？',o:['拍一拍、甩一甩讓它蓬鬆','壓得更扁','泡在冷水裡','放進冰箱'],a:0,e:'讓羽毛蓬鬆，裡面就能留住更多空氣，保暖效果較好。'},
+ {src:'自擬（微觀）',q:'從粒子的角度來看，鐵棒一端受熱後，熱是怎麼傳到另一端的？',o:['粒子在原處震動，碰撞旁邊的粒子，把震動一個一個傳下去','粒子從熱的一端跑到冷的一端','粒子受熱變大，擠到另一端','熱不需要粒子就能傳過去'],a:0,e:'固體的粒子只能在原處震動；震動劇烈的粒子撞到隔壁，震動就一個傳一個，這是熱傳導。'},
+ {src:'自擬（微觀）',q:'從粒子的角度來看，熱對流和熱傳導最大的不同是什麼？',o:['對流時粒子會移動到別處，再碰撞其他粒子傳遞震動','對流時粒子之間完全不碰撞','傳導時粒子會離開原來的位置','兩者完全一樣'],a:0,e:'兩者都靠碰撞傳遞震動；傳導的粒子留在原處，對流的粒子會帶著震動移動到別處。'},
+ {src:'自擬（微觀）',q:'從底部加熱一杯水，底部的水分子會有什麼變化？',o:['震動變大、彼此間距變大，往上移動','震動變小，往下沉','完全停止不動','彼此靠得更緊，密度變大'],a:0,e:'受熱的水分子震動變大、把彼此推開，體積變大、密度變小，就往上移動。'}];
 const Q=Q0.map((q,qi)=>{
   let seed=qi*7919+13;const r=()=>(seed=(seed*16807)%2147483647)/2147483647;
   if(q.o===SIX)return {...q};   // 選項順序固定（傳導/對流/輻射）
@@ -641,7 +775,7 @@ function loop(now){
     if(PL.play){PL.p=Math.min(1,PL.p+dt/PL.dur); if(PL.p>=1){PL.play=false;updP();}}
     if(PL.dur&&PL.p>=1&&!PL.ended){PL.ended=true;PL.onEnd&&PL.onEnd();}
     if(PL.cap0){const want=PL.p>=1&&PL.dur?PL.cap1:PL.cap0; if(want!==PL.cur){setCap(want);PL.cur=want;}}
-    if(tab==='A')renderA(now); if(tab==='B')renderB(now); if(tab==='C')renderC(now); if(tab==='D')renderD(now,dt);
+    if(tab==='A')renderA(now); if(tab==='B')renderB(now); if(tab==='C')renderC(now); if(tab==='D')renderD(now,dt); if(tab==='M')renderM(now,dt);
   }
   requestAnimationFrame(loop);
 }

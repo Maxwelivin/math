@@ -162,17 +162,19 @@ function setCtrl(h){$('#ctrl').innerHTML=h}
 const PANEL=(X)=>`<rect x="${X}" y="90" width="660" height="720" rx="18" fill="#fff" stroke="#d8dee8" stroke-width="3"/>`;
 
 /* ================= ① 熱脹冷縮 ================= */
-const A={T:20,hot:false,seen:new Set()};
+const A={T:20,q:0,play:false,ph:0};
 function slA(){return `<span class="lbl">溫度</span><input type="range" min="20" max="100" step="1" value="${A.T}" oninput="A.T=+this.value;$('#aTv').textContent=A.T+'℃';chkA();renderA()"><b id="aTv">${A.T}℃</b><button class="btn" onclick="A.T=20;enterA(step.A)">降回 20℃</button>`;}
 function chkA(){ if(A.T>=90){ if(step.A===0)tick('a3'); if(step.A===1)tick('a2'); } }
-function setHot(h){A.hot=h;A.seen.add(h);if(A.seen.size===2)tick('a1');enterA(2);}
+function slQ(){return `<button class="btn primary" id="aPlay" onclick="playQ()">${A.play?'⏸ 暫停':'▶ 開始加熱'}</button><button class="btn" onclick="A.play=false;A.q=0;enterA(2)">↺ 重來</button><span class="lbl">加熱程度</span><input type="range" min="0" max="1" step="0.005" value="${A.q}" id="aQ" oninput="A.play=false;A.q=+this.value;updQ();renderA()"><b id="aQv"></b>`;}
+function updQ(){const b=$('#aPlay');if(b)b.textContent=A.play?'⏸ 暫停':(A.q>=1?'▶ 再來一次':'▶ 開始加熱');const v=$('#aQv');if(v)v.textContent=Math.round(20+A.q*80)+'℃';if(A.q>=1)tick('a1');}
+function playQ(){if(A.q>=1)A.q=0;A.play=!A.play;updQ();}
 function enterA(n){
   if(n<2)setCtrl(slA());
-  else setCtrl(`<span class="lbl">溫度：</span><button class="btn ${!A.hot?'primary':''}" onclick="setHot(false)">❄️ 低溫</button><button class="btn ${A.hot?'primary':''}" onclick="setHot(true)">🔥 高溫</button>`);
+  else{A.play=false;setCtrl(slQ());updQ();}
   setCap([
-   `拖曳溫度，觀察粒子：<b>粒子本身的大小不變</b>，變的是<b>粒子之間的距離</b>，所以物體的體積變大。`,
+   `拖曳溫度，觀察粒子：溫度愈高，粒子<b>震動愈劇烈</b>；<b>粒子本身的大小不變</b>，變的是<b>粒子之間的距離</b>，所以物體的體積變大。`,
    `升高相同的溫度，固體、液體、氣體都膨脹，但程度不同。脹縮的大小順序：<b>氣體 ＞ 液體 ＞ 固體</b>（圖中增加量已放大）。`,
-   `熱脹冷縮的生活應用：凹陷的乒乓球泡熱水會恢復原狀；橋面、鐵軌的接縫要預留空隙，避免熱膨脹時互相擠壓。`][n]);
+   `熱脹冷縮的生活應用：按「開始加熱」或拖曳加熱程度，看凹陷的乒乓球一點一點恢復原狀；橋面慢慢膨脹，伸縮縫一點一點變窄。`][n]);
   renderA();
 }
 function dentPath(cx,cy,R,d){
@@ -183,12 +185,12 @@ function renderA(){
   if(tab!=='A')return;
   const n=step.A,e=(A.T-20)/80,now=performance.now(); let s='';
   if(n===0){
-    const sp=56*(1+0.5*e),r=20,amp=1+4*e,cx=450,cy=470;
+    const sp=56*(1+0.5*e),r=18,amp=1.5+10.5*e,cx=450,cy=470;
     const h0=3*56/2+r+24,h1=3*sp/2+r+24;
     s+=`<rect x="${cx-h0}" y="${cy-h0}" width="${2*h0}" height="${2*h0}" fill="none" stroke="#94a3b8" stroke-width="3" stroke-dasharray="10 8"/>`;
     s+=`<rect x="${cx-h1}" y="${cy-h1}" width="${2*h1}" height="${2*h1}" fill="#eff6ff" fill-opacity=".6" stroke="#1c6fb8" stroke-width="4"/>`;
     for(let rr=0;rr<4;rr++)for(let c=0;c<4;c++){
-      const i=rr*4+c,x=cx+(c-1.5)*sp+Math.sin(now/90+i*1.7)*amp,y=cy+(rr-1.5)*sp+Math.cos(now/80+i*2.3)*amp;
+      const i=rr*4+c,x=cx+(c-1.5)*sp+Math.sin(A.ph+i*1.7)*amp,y=cy+(rr-1.5)*sp+Math.cos(A.ph*1.1+i*2.3)*amp;
       s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="#60a5fa" stroke="#1d4ed8" stroke-width="3"/>`;
     }
     s+=tx(cx,84,'物質內的粒子（示意）',{s:34,a:'middle',w:700,c:'#475569'});
@@ -197,10 +199,13 @@ function renderA(){
     s+=tx(X+40,170,'溫度　'+A.T+' ℃',{s:52,w:700,c:'#c2410c'});
     s+=tx(X+40,270,'粒子本身的大小',{s:34,w:700});
     s+=`<rect x="${X+40}" y="290" width="300" height="34" rx="8" fill="#16a34a"/>`+tx(X+370,318,'不變',{s:34,w:700,c:'#16a34a'});
-    s+=tx(X+40,430,'粒子之間的距離',{s:34,w:700});
-    s+=`<rect x="${X+40}" y="450" width="300" height="34" rx="8" fill="#e2e8f0"/><rect x="${X+40}" y="450" width="${300*sp/56}" height="34" rx="8" fill="#ea580c" opacity=".9"/>`;
-    s+=tx(X+40+300*sp/56+30,478,e>0.03?'變大':'',{s:34,w:700,c:'#ea580c'});
-    if(e>0.03)s+=tx(X+40,640,'→ 物體的體積變大',{s:44,w:700,c:'#1c6fb8'});
+    s+=tx(X+40,400,'粒子的震動程度',{s:34,w:700});
+    s+=`<rect x="${X+40}" y="418" width="460" height="34" rx="8" fill="#e2e8f0"/><rect x="${X+40}" y="418" width="${460*(0.08+0.92*e)}" height="34" rx="8" fill="#dc2626" opacity=".9"/>`;
+    s+=tx(X+40+460*(0.08+0.92*e)+16,446,e>0.5?'劇烈':(e>0.03?'增強':''),{s:34,w:700,c:'#dc2626'});
+    s+=tx(X+40,540,'粒子之間的距離',{s:34,w:700});
+    s+=`<rect x="${X+40}" y="558" width="460" height="34" rx="8" fill="#e2e8f0"/><rect x="${X+40}" y="558" width="${460*sp/56/1.5}" height="34" rx="8" fill="#ea580c" opacity=".9"/>`;
+    s+=tx(X+40+460*sp/56/1.5+16,586,e>0.03?'變大':'',{s:34,w:700,c:'#ea580c'});
+    if(e>0.03)s+=tx(X+40,700,'→ 物體的體積變大',{s:44,w:700,c:'#1c6fb8'});
   } else if(n===1){
     const cols=[{n:'固體',sub:'（鐵棒）',k:.04,c:'#94a3b8',x:200},{n:'液體',sub:'（水）',k:.15,c:'#38bdf8',x:470},{n:'氣體',sub:'（空氣）',k:.40,c:'#fcd34d',x:740}];
     const base=800,H0=300;
@@ -223,21 +228,19 @@ function renderA(){
       s+=tx(X+40,700,'氣體 ＞ 液體 ＞ 固體',{s:56,w:700,c:'#c2410c'});
     } else s+=tx(X+40,400,'← 把溫度拖到 100℃',{s:40,w:700,c:'#1c6fb8'});
   } else {
-    const g=A.hot?10:62;
+    const q=A.q,g=62-52*q,hot=q>0.02;
     // 乒乓球
     s+=tx(400,90,'凹陷的乒乓球',{s:40,w:700,a:'middle'});
-    s+=`<path d="${dentPath(400,420,150,A.hot?0:52)}" fill="#fff7ed" stroke="#ea580c" stroke-width="6"/>`;
-    if(A.hot){
-      s+=`<rect x="190" y="470" width="420" height="250" rx="16" fill="#fb923c" fill-opacity=".45" stroke="#c2410c" stroke-width="4"/>`;
-      s+=tx(400,760,'泡熱水 → 球殼受熱，恢復圓形',{s:32,a:'middle',w:700,c:'#c2410c'});
-    } else s+=tx(400,760,'還沒加熱 → 球殼凹陷',{s:32,a:'middle',w:700,c:'#0284c7'});
+    s+=`<path d="${dentPath(400,420,150,52*(1-q))}" fill="#fff7ed" stroke="#ea580c" stroke-width="6"/>`;
+    s+=`<rect x="190" y="470" width="420" height="250" rx="16" fill="#fb923c" fill-opacity="${(.05+.45*q).toFixed(2)}" stroke="${q>0.02?'#c2410c':'#94a3b8'}" stroke-width="4"/>`;
+    s+=tx(400,760,q<0.02?'還沒加熱 → 球殼凹陷':(q>=1?'球殼受熱，恢復圓形':'泡熱水 → 球殼慢慢恢復圓形'),{s:32,a:'middle',w:700,c:q<0.02?'#0284c7':'#c2410c'});
     // 橋面
     s+=tx(1220,90,'橋面的伸縮縫',{s:40,w:700,a:'middle'});
     s+=`<rect x="890" y="450" width="${330-g/2}" height="64" fill="#cbd5e1" stroke="#475569" stroke-width="4"/><rect x="${1220+g/2}" y="450" width="${330-g/2}" height="64" fill="#cbd5e1" stroke="#475569" stroke-width="4"/>`;
     s+=`<rect x="930" y="514" width="50" height="270" fill="#94a3b8"/><rect x="1460" y="514" width="50" height="270" fill="#94a3b8"/><line x1="860" y1="784" x2="1580" y2="784" stroke="#475569" stroke-width="6"/>`;
     s+=tx(1220,430,'伸縮縫',{s:26,a:'middle',c:'#64748b'});
-    s+=tx(1220,230,A.hot?'☀️':'❄️',{s:90,a:'middle'});
-    s+=tx(1220,640,A.hot?'高溫：橋面膨脹，縫變窄':'低溫：橋面收縮，縫變寬',{s:32,a:'middle',w:700,c:A.hot?'#c2410c':'#0284c7'});
+    s+=tx(1220,230,q<0.02?'❄️':'☀️',{s:90,a:'middle',op:q<0.02?1:(.45+.55*q).toFixed(2)});
+    s+=tx(1220,640,q<0.02?'低溫：橋面收縮，縫最寬':(q>=1?'高溫：橋面膨脹，縫變窄':'升溫中：縫慢慢變窄'),{s:32,a:'middle',w:700,c:q<0.02?'#0284c7':'#c2410c'});
     s+=tx(1220,700,'鐵軌接縫的空隙也是同樣道理',{s:28,a:'middle',c:'#475569'});
   }
   $('#svg').innerHTML=s;
@@ -246,8 +249,8 @@ function renderA(){
 /* ================= ② 水的 4℃ ================= */
 const dens=T=>1-((T-3.9863)**2*(T+288.9414))/(508929.2*(T+68.12963));   // 純水密度（以最大值為 1）
 const volN=T=>1/dens(T);
-const SF=T=>1+8*Math.sqrt(Math.max(0,volN(T)-1));   // 分子間距（示意：已放大；4℃ 最小＝1）
-const B={T:16,lo:16,hi:16,anim:null,trend:0,dir:0};
+const SF=T=>1+(T<4?20:8)*Math.sqrt(Math.max(0,volN(T)-1));   // 分子間距（示意：已放大；4℃ 最小＝1）
+const B={T:16,lo:16,hi:16,anim:null,trend:0,dir:0,ph:0};
 function setB(T){
   const f0=SF(B.T),f1=SF(T);
   if(T!==B.T){B.dir=Math.sign(T-B.T); if(Math.abs(f1-f0)>1e-7)B.trend=Math.sign(f1-f0);}
@@ -283,7 +286,7 @@ function chartB(x,y,w,h,ymin,ymax,ticks,fn,title,col,mk){
 function renderB(now){
   if(tab!=='B')return; now=now||performance.now();
   const n=step.B; let s='';
-  const V=volN(B.T),Dn=dens(B.T),f=SF(B.T),s0=54,amp=2+B.T*0.75;
+  const V=volN(B.T),Dn=dens(B.T),f=SF(B.T),s0=54,amp=2.5+B.T*1.15;
   // 水分子（示意）
   s+=tx(270,166,'水分子（示意）',{s:32,w:700,a:'middle',c:'#475569'});
   s+=`<rect x="50" y="190" width="440" height="440" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="3"/>`;
@@ -291,14 +294,14 @@ function renderB(now){
   if(n===2)s+=`<rect x="${270-half(1)}" y="${410-half(1)}" width="${2*half(1)}" height="${2*half(1)}" fill="none" stroke="#7c3aed" stroke-width="3" stroke-dasharray="10 7"/>`;
   s+=`<rect x="${270-half(f)}" y="${410-half(f)}" width="${2*half(f)}" height="${2*half(f)}" fill="#eff6ff" fill-opacity=".7" stroke="#1c6fb8" stroke-width="4"/>`;
   for(let r=0;r<6;r++)for(let c=0;c<6;c++){
-    const i=r*6+c,x=270+(c-2.5)*s0*f+Math.sin(now/(75+(i%5)*13)+i*1.9)*amp,y=410+(r-2.5)*s0*f+Math.cos(now/(70+(i%7)*11)+i*2.3)*amp;
+    const i=r*6+c,x=270+(c-2.5)*s0*f+Math.sin(B.ph*(1+(i%5)*.17)+i*1.9)*amp,y=410+(r-2.5)*s0*f+Math.cos(B.ph*(1+(i%7)*.13)+i*2.3)*amp;
     const a=i*1.3+Math.sin(now/500+i)*0.7;
     s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="14" fill="#60a5fa" stroke="#1d4ed8" stroke-width="2.5"/>`;
     for(const k of [-0.9,0.9])s+=`<circle cx="${(x+17*Math.cos(a+k)).toFixed(1)}" cy="${(y+17*Math.sin(a+k)).toFixed(1)}" r="6.5" fill="#fff" stroke="#1d4ed8" stroke-width="2"/>`;
   }
   if(n===2)s+=tx(270,664,'虛線：4℃ 時的大小',{s:24,a:'middle',c:'#7c3aed'});
   s+=tx(60,712,'分子之間的距離',{s:28,w:700});
-  s+=`<rect x="60" y="726" width="300" height="26" rx="6" fill="#e2e8f0"/><rect x="60" y="726" width="${300*f/1.3}" height="26" rx="6" fill="#ea580c"/>`;
+  s+=`<rect x="60" y="726" width="300" height="26" rx="6" fill="#e2e8f0"/><rect x="60" y="726" width="${300*f/1.5}" height="26" rx="6" fill="#ea580c"/>`;
   s+=tx(60,782,'（示意：間距變化已放大）',{s:22,c:'#64748b'});
   if(B.trend!==0){
     const cool=B.dir<0;
@@ -379,17 +382,18 @@ const TMAX=19.5,SEGC={a:'#ea580c',b:'#7c3aed',c:'#ea580c',d:'#7c3aed',e:'#ea580c
 const segAt=t=>{for(const s of SEG)if(t<=s[2])return s;return SEG[4];};
 const segU=t=>{const s=segAt(t);return clamp((t-s[1])/(s[2]-s[1]),0,1);};
 const tempAt=t=>{const s=segAt(t);return s[3]+(s[4]-s[3])*segU(t);};
-const D={t:0,dir:0,last:performance.now()};
+const D={t:0,dir:0,last:performance.now(),ph:0};
 const PN=30,PW=360,PH=430;
 const prs=(()=>{let a=[...Array(PN).keys()],seed=7;const r=()=>(seed=(seed*16807)%2147483647)/2147483647;for(let i=PN-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;})();
 D.P=[...Array(PN).keys()].map(i=>{const lx=45+54*(i%6),ly=PH-246+54*Math.floor(i/6);return{x:lx,y:ly,lx,ly,a:i*2.1,rs:prs[i]/PN,rg:((prs[i]*13)%PN)/PN};});
 function fracD(){const k=segAt(D.t)[0],u=segU(D.t);return{sf:k==='a'?1:(k==='b'?1-u:0),gf:k==='d'?u:(k==='e'?1:0),k,u};}
 function stepP(dt,now){
-  const {sf,gf}=fracD(),T=tempAt(D.t),amp=1.5+Math.max(0,T+20)/30;
+  const {sf,gf}=fracD(),T=tempAt(D.t),hu=clamp((T+20)/20,0,1),amp=1+7*hu;
+  D.ph+=dt*(7+22*hu);
   D.P.forEach((p,i)=>{
-    if(p.rs<sf){const jx=Math.sin(now/90+i*1.7)*amp,jy=Math.cos(now/80+i*2.3)*amp,k=Math.min(1,dt*10);p.x+=(p.lx+jx-p.x)*k;p.y+=(p.ly+jy-p.y)*k;}
+    if(p.rs<sf){const jx=Math.sin(D.ph+i*1.7)*amp,jy=Math.cos(D.ph*1.1+i*2.3)*amp,k=Math.min(1,dt*18);p.x+=(p.lx+jx-p.x)*k;p.y+=(p.ly+jy-p.y)*k;}
     else{
-      const gas=p.rg<gf,sp=gas?190:55+Math.max(0,T)*.35;
+      const gas=p.rg<gf,sp=gas?190+Math.max(0,T-100)*4:50+Math.max(0,T)*1.3;
       p.a+=(Math.random()-.5)*dt*(gas?6:16);
       p.x+=Math.cos(p.a)*sp*dt;p.y+=Math.sin(p.a)*sp*dt;
       const x0=12,x1=PW-12,y0=gas?12:176,y1=PH-12;
@@ -549,8 +553,13 @@ function choose(i){
 /* ================= 動畫迴圈、鍵盤 ================= */
 function loop(now){
   const dt=Math.min(0.05,(now-D.last)/1000);D.last=now;
-  if(tab==='A'&&step.A===0)renderA();
+  if(tab==='A'){
+    A.ph+=dt*(5+22*(A.T-20)/80);
+    if(step.A===2&&A.play){A.q=Math.min(1,A.q+dt/9);const sl=$('#aQ');if(sl)sl.value=A.q;if(A.q>=1)A.play=false;updQ();}
+    if(step.A===0||step.A===2)renderA();
+  }
   if(tab==='B'){
+    B.ph+=dt*(5+B.T*1.9);
     if(B.anim){
       const u=Math.min(1,(now-B.anim.t0)/B.anim.dur),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
       setB(B.anim.from+(B.anim.to-B.anim.from)*e); if(u>=1)B.anim=null;
